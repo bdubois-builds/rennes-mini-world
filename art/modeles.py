@@ -62,8 +62,13 @@ def car(kind,paint):
     box(front-.005,0,.55,.06,.63,.13,'#384042')
     box(front+.025,0,.55,.03,.35,.08,'#e8e0c6')
     # Raked windscreen with a pale sky reflection; bonnet shut lines follow the taper.
-    face([(.525,-.67,crown-.05),(.525,.67,crown-.05),(.966,.68,1.028),(.966,-.68,1.028)],'#688791',2)
-    face([(.55,-.59,crown-.056),(.55,-.20,crown-.056),(.916,.1,1.079),(.916,-.12,1.079)],'#9ab0b1',2)
+    def screen(x,y):
+        z=crown+(1.03-crown)*(x-.50)/.49
+        return (x,y,z+.012)
+    face([screen(.54,-.69),screen(.54,.69),screen(.952,.69),screen(.952,-.69)],'#617f88',2)
+    face([screen(.555,-.60),screen(.555,-.24),screen(.936,.05),screen(.936,-.14)],'#87a5a8',2)
+    rod(screen(.922,-.50),screen(.902,-.04),.012,'#424d50')
+    rod(screen(.92,.04),screen(.901,.50),.012,'#424d50')
     for side in [-1,1]:
         rod((1.06,side*.62,1.006),(front-.28,side*.64,.914),.012,'#68675a')
     if van:
@@ -116,6 +121,12 @@ def boat(kind):
                 rod((x1*L,side*B*.91,1.09),(x2*L,side*B*(.84 if x2>.3 else .91),1.09),.03,'#d7d2b9')
             for x in [-.31*L,.11*L]:
                 rod((x,side*B*.98,.34),(x+.04,side*B*1.04,.62),.11,'#3b4846',10)
+    if not sport:
+        for cx in [-L*.34,L*.31]:
+            cy=.48
+            angles=np.linspace(0,2*math.pi,17)
+            for k,(a,b) in enumerate(zip(angles,angles[1:])):
+                rod((cx+.24*math.cos(a),cy+.24*math.sin(a),.67),(cx+.24*math.cos(b),cy+.24*math.sin(b),.67),.062,'#d97b46' if k%4<3 else '#f4e3bf',6)
     rod((-.40*L,0,.65),(-.40*L-.07,0,1.48),.028,'#755739')
     for i,col in enumerate(['#365982','#e9ddbe','#b45640']):
         x=-.4*L-.07-i*.15;face([(x,0,1.48),(x-.15,.025,1.48),(x-.15,.05,1.20),(x,0,1.2)],col)
@@ -144,10 +155,17 @@ def aircraft(kind):
         wing(side,span*.46,span*.50,-.42,-.47,L*.085,L*.065,1.60*f,'#b44d3b')
         if not twin:
             rod((0,side*.51,.29),(0,side*span*.32,1.47),.055,'#8b7955')
-    # Glazed flight deck wraps over the nose so it reads at high viewing angles.
+    # Conformal glazing follows the actual elliptic fuselage, with a central mullion.
+    profile=np.array(rows)
+    def skin(u,t):
+        w,center,h=(np.interp(u,profile[:,0],profile[:,j])*f for j in (1,2,3))
+        return (u*L,(w+.018)*math.sin(t),center+(h+.018)*math.cos(t))
     for side in [-1,1]:
-        face([(L*.235,side*.038,1.55*f),(L*.24,side*.51*f,1.38*f),(L*.334,side*.55*f,1.065*f),(L*.35,side*.04,1.14*f)],'#345567',2)
-        rod((L*.24,side*.51*f,1.39*f),(L*.335,side*.55*f,1.07*f),.025,'#c9c6ad')
+        for t0,t1 in [(.045,.32),(.32,.62),(.62,.91),(.91,1.17)]:
+            face([skin(.226,t0*side),skin(.226,t1*side),skin(.333,t1*side),skin(.333,t0*side)],'#365766',2)
+        face([skin(.242,.25*side),skin(.242,.34*side),skin(.306,.48*side),skin(.306,.42*side)],'#87a9ae',2)
+        for j in range(6 if twin else 2):
+            u=-.19+j*.049;face([skin(u,side*.97),skin(u+.027,side*.97),skin(u+.028,side*1.34),skin(u,side*1.34)],'#345565',2)
         for fraction in [.57,.63,.88]:
             yy=side*span*fraction/2
             box(-.30,yy,1.39*f+.24*fraction+.09,.60*L*.16,.055,.015,'#a29e87')
