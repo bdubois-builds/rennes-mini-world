@@ -135,6 +135,9 @@ function drawTile(z, tx, ty) {
   }
 }
 function toScreen(x, y) { return [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2]; }
+const stadiumImage = new Image();
+const stadium = {x:14680,y:26570,width:1254,height:1254};
+function stadiumZoom() { return Math.min(W / 1400, H / 1150, 1.35); }
 function draw() {
   frame++;
   const s = cam.z * dpr;
@@ -154,6 +157,13 @@ function draw() {
   const tx0 = Math.max(0, Math.floor(x0 / sz)), tx1 = Math.min(L.cols - 1, Math.floor(x1 / sz));
   const ty0 = Math.max(0, Math.floor(y0 / sz)), ty1 = Math.min(L.rows - 1, Math.floor(y1 / sz));
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) drawTile(z, tx, ty);
+  if (x1 > stadium.x && x0 < stadium.x + stadium.width && y1 > stadium.y && y0 < stadium.y + stadium.height) {
+    if (!stadiumImage.src) {
+      stadiumImage.onload = () => dirty = true;
+      stadiumImage.src = 'roazhon.webp';
+    }
+    if (stadiumImage.complete && stadiumImage.naturalWidth) ctx.drawImage(stadiumImage, stadium.x, stadium.y, stadium.width, stadium.height);
+  }
   // hamlet labels
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const la = cam.z < 0.035 ? (cam.z - 0.018) / 0.017 : cam.z > 0.2 ? 1 - (cam.z - 0.2) / 0.12 : 1;
@@ -286,13 +296,13 @@ Promise.resolve({"W": 49566, "H": 40782, "center": {"x": 25881, "y": 22587}, "bg
   m.pois.forEach((p, i) => {
     const b = document.createElement('button'); b.className = 'item'; b.setAttribute('role', 'menuitem');
     const n = document.createElement('b'); n.textContent = p.name; const d = document.createElement('span'); d.textContent = p.desc;
-    b.append(n, d); b.onclick = () => { closePanels(); selectPoi(p); flyTo(p.x, p.y, Math.max(0.45, Math.min(0.9, Math.max(W, H) / 2200))); hideHint(); };
+    b.append(n, d); b.onclick = () => { closePanels(); selectPoi(p.name === "Roazhon Park" ? null : p); if(p.name === "Roazhon Park") flyTo(15285,27140,stadiumZoom()); else flyTo(p.x, p.y, Math.max(0.45, Math.min(0.9, Math.max(W, H) / 2200))); hideHint(); };
     ep.append(b);
   });
   bgImg = new Image(); bgImg.onload = () => dirty = true; bgImg.src = 'bg.webp';
   resize();
   for (const t of m.levels[maxZ].tiles) { const [x, y] = t.split('_').map(Number); tile(maxZ, x, y, true); }
-  cam.x = m.center.x; cam.y = m.center.y; cam.z = homeZ(); clampCam();
+  cam.x = m.center.x; cam.y = m.center.y; cam.z = homeZ(); if(location.hash === "#roazhon-park"){cam.x=15285; cam.y=27140; cam.z=stadiumZoom();} clampCam();
   setTimeout(() => { $('load').classList.add('gone'); }, 350);
   dirty = true;
 }).catch(() => { $('load').textContent = 'Impossible de charger la carte.'; });
