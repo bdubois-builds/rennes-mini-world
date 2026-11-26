@@ -1,0 +1,25 @@
+# Rennes · Mini World
+
+Carte peinte de Rennes à explorer en zoom profond, avec 12 lieux illustrés, des balades et des véhicules en mouvement. Choisissez la lumière de la scène et exportez votre cadrage en carte postale.
+
+![Carte postale du Roazhon Park à l’heure dorée](apercus/Roazhon-Park-heure-doree.png)
+
+## Héberger la carte
+
+Le site est statique. Copiez le contenu de `dist/`, ou décompressez le ZIP de l’édition, dans le dossier public de votre hébergeur. Le fichier `index.html` et ses sous-dossiers doivent rester ensemble. Les chemins sont relatifs et fonctionnent aussi sous un sous-chemin.
+
+Pour essayer la carte en local, lancez la commande ci-dessous depuis la racine du dépôt, puis ouvrez http://localhost:8000 dans votre navigateur.
+
+```sh
+python3 -m http.server 8000 --directory dist
+```
+
+## Sources et sauvegarde
+
+Le dossier `art/` conserve les sources artistiques de la visionneuse. L’édition v7 réunit le site prêt à héberger, l’historique Git d’origine, les 837 versions des peintures et l’atelier de production. Les archives contiennent un guide de restauration et leurs empreintes SHA-256.
+
+[Édition v7 et fichiers à télécharger](https://github.com/bdubois-builds/rennes-mini-world/releases/tag/carte-v7)
+
+## Crédits
+
+Données IGN · BD ORTHO®, LiDAR HD et BD TOPO®. Limite communale du cadastre Etalab. Licence Ouverte 2.0 pour les données géographiques.
