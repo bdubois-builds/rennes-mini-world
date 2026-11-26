@@ -18,6 +18,8 @@ python3 -m http.server 8000 --directory dist
 
 Le dossier `art/` conserve les sources artistiques de la visionneuse. L’édition v7 réunit le site prêt à héberger, l’historique Git d’origine, les 837 versions des peintures et l’atelier de production. Les archives contiennent un guide de restauration et leurs empreintes SHA-256.
 
+[Télécharger la sauvegarde complète, avec les données IGN et le complément de production](sauvegarde/)
+
 [Édition v7 et fichiers à télécharger](https://github.com/bdubois-builds/rennes-mini-world/releases/tag/carte-v7)
 
 ## Crédits
