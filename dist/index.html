@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#193d32">
+  <meta name="description" content="Parcourez Rennes en miniature, du Parlement au Roazhon Park, dans une carte peinte interactive.">
+  <title>Rennes · Mini World</title>
+  <link rel="icon" href="atlas-icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="explorer.css">
+  <link rel="stylesheet" href="locator.css">
+  <link rel="stylesheet" href="life.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="ambiance.css">
+  <link rel="stylesheet" href="place-notes.css">
+  <link rel="stylesheet" href="postcard.css">
+</head>
+<body>
+  <canvas id="map" tabindex="0" aria-label="Carte peinte de Rennes. Utilisez les flèches pour vous déplacer et les touches plus et moins pour zoomer."></canvas>
+  <canvas id="lifeCanvas" aria-hidden="true"></canvas>
+  <div id="load" role="status">Chargement de Rennes…</div>
+
+  <header id="top">
+    <button id="cityBtn" class="brand" aria-label="Rennes, à propos de la carte" aria-expanded="false" aria-controls="aboutPanel">
+      <img src="atlas-icone.svg" width="38" height="38" alt="">
+      <span class="brand-copy"><small>Mini World</small><strong>Rennes</strong></span>
+      <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </button>
+    <button id="exploreBtn" class="action" aria-expanded="false" aria-controls="explorePanel">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      Explorer
+    </button>
+  </header>
+
+  <section class="panel" id="aboutPanel" aria-labelledby="about-title" hidden>
+    <h1 id="about-title">Rennes en miniature</h1>
+    <p class="subtitle">Ille-et-Vilaine · Bretagne</p>
+    <div class="coverage-report"><span><strong id="painted-count"></strong> / 893</span> tuiles visibles
+      <progress id="coverage" value="0" max="893" aria-label="Tuiles visibles sur la carte"></progress>
+    </div>
+    <p>Chaque pixel de la peinture représente 20&nbsp;cm au sol dans l’axe horizontal. Les environs grisés montrent les secteurs encore à peindre.</p>
+    <p>Les voitures et les bateaux suivent des tracés de l’IGN. Leurs déplacements et les passages d’avions sont simulés.</p>
+    <div class="source-note"><strong>Sources</strong><p>IGN · BD ORTHO®, LiDAR HD et BD TOPO®. Limite communale du cadastre Etalab. Licence Ouverte 2.0.</p></div>
+  </section>
+  <section class="panel" id="explorePanel" aria-label="Explorer Rennes" hidden></section>
+  <div id="card" hidden><b></b><span></span></div>
+
+  <nav id="ctl" aria-label="Navigation sur la carte">
+    <button class="btn" id="home" title="Revenir à la mairie · la flèche indique le nord" aria-label="Revenir à la mairie">
+      <svg viewBox="0 0 24 24" id="needle" aria-hidden="true"><path d="m12 2 4.3 11-4.3-1-4.3 1Z" fill="#a3482d"/><path d="m12 22 4.3-9-4.3 1-4.3-1Z" fill="#687868"/></svg>
+    </button>
+    <button class="btn" id="zout" title="Réduire" aria-label="Réduire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button class="btn" id="zin" title="Agrandir" aria-label="Agrandir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button class="btn" id="overview" title="Voir toute la carte" aria-label="Voir toute la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+    <button class="btn" id="pins" title="Afficher ou masquer les lieux" aria-label="Afficher les repères" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
+  </nav>
+  <div id="scale" title="Échelle dans la direction horizontale"><span id="scale-label"></span><i id="scale-bar"></i></div>
+  <div id="hint" aria-hidden="true">Glissez pour explorer <span>·</span> Zoomez pour voir les détails</div>
+  <div id="credit">© IGN · Cadastre Etalab · Licence Ouverte 2.0</div>
+
+  <button id="lifeBtn" class="action" aria-expanded="false" aria-controls="lifePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-8 4 14 3-8 2 2h3"/></svg><span>Vie de la carte</span></button>
+  <section class="panel" id="lifePanel" aria-label="Vie de la carte" hidden>
+    <label><input type="checkbox" value="boat" checked>Bateaux</label>
+    <label><input type="checkbox" value="car" checked>Voitures</label>
+    <label><input type="checkbox" value="plane" checked>Avions</label>
+    <button class="find" data-find="boat">Suivre un bateau</button>
+    <button class="find" data-find="car">Suivre une voiture</button>
+    <button class="find" data-find="plane">Faire passer un avion</button>
+    <button class="find" data-play>Mettre en pause</button>
+  </section>
+
+  <script src="map-data.js"></script>
+  <script src="trajets.js"></script>
+  <script src="vehicules/modeles.js"></script>
+  <script src="animation.js"></script>
+  <script src="explorer.js"></script>
+  <script src="locator.js"></script>
+  <script src="place-notes.js"></script>
+  <script src="pin-icons.js"></script>
+  <script src="map.js"></script>
+  <script src="ambiance.js"></script>
+  <script src="postcard.js"></script>
+</body>
+</html>

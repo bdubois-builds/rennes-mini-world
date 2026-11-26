@@ -1,0 +1,26 @@
+/* Fine registration marks leave the model and its painted scenery fully visible. */
+.life-reticle {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(currentColor,currentColor) left top / 7px 1.5px,
+    linear-gradient(currentColor,currentColor) left top / 1.5px 7px,
+    linear-gradient(currentColor,currentColor) right top / 7px 1.5px,
+    linear-gradient(currentColor,currentColor) right top / 1.5px 7px,
+    linear-gradient(currentColor,currentColor) left bottom / 7px 1.5px,
+    linear-gradient(currentColor,currentColor) left bottom / 1.5px 7px,
+    linear-gradient(currentColor,currentColor) right bottom / 7px 1.5px,
+    linear-gradient(currentColor,currentColor) right bottom / 1.5px 7px;
+  background-repeat: no-repeat;
+  color: #fff3cd;
+  filter: drop-shadow(0 1px 1px #1c3529);
+}
+#lifePanel .life-pick-tip {
+  margin: 9px 0 8px;
+  color: var(--mute);
+  font-size: .875rem;
+  line-height: 1.35;
+}

@@ -1,0 +1,58 @@
+.place-note {
+  position: fixed;
+  top: calc(var(--top) + 69px);
+  left: var(--left);
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 103px minmax(0,1fr);
+  width: min(382px,calc(100vw - var(--left) - var(--right)));
+  overflow: hidden;
+  border: 1px solid #364e3e66;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  background: var(--paper);
+  color: var(--ink);
+}
+.place-note-media {position:relative;overflow:hidden;background:#e1ddc9;min-height:82px;}
+.place-note-media img {width:100%;height:100%;position:absolute;inset:0;object-fit:cover;}
+.place-note-copy {min-width:0;padding:10px 14px 12px;}
+.place-note-toggle {
+  display:block; position:relative; width:100%; padding:0 19px 0 0; min-height:42px;
+  border:0; background:transparent; color:inherit; text-align:left;
+}
+.place-note-kind {
+  display:block; color:var(--acc); font:650 .76rem/1.2 system-ui,sans-serif;
+  margin:0 0 3px;
+}
+.place-note-heading {display:flex;gap:5px;align-items:center;}
+.place-note-heading strong {font:600 1.19rem/1.15 Georgia,Cambria,serif;letter-spacing:-.025em;text-wrap:balance;}
+.place-note-heading svg {width:13px;height:13px;flex:none;transform:rotate(180deg);color:var(--mute);}
+.place-note-close {
+  position:absolute;right:1px;top:1px;display:grid;place-items:center;width:34px;height:34px;
+  color:var(--mute);background:transparent;border:0;border-radius:50%;
+}
+.place-note-close svg {width:16px;height:16px;}
+.place-note-toggle:hover strong {color:#7f3b27;}
+.place-note-close:hover {background:#e9e7d6;}
+.place-note button:focus-visible {outline:2px solid var(--acc);outline-offset:-2px;}
+.place-note p {color:#415249;font:400 .875rem/1.42 system-ui,sans-serif;margin:6px 0 0;text-wrap:pretty;}
+.place-note-folded {grid-template-columns:64px minmax(0,1fr);width:min(316px,calc(100vw - var(--left) - var(--right)));}
+.place-note-folded .place-note-media {min-height:62px;}
+.place-note-folded .place-note-copy {padding:7px 16px 7px 12px;align-self:center;}
+.place-note-folded .place-note-heading svg {transform:none;}
+body:has(.place-note:not([hidden])) #card,
+body:has(#explorePanel:not([hidden])) .place-note,
+body:has(#aboutPanel:not([hidden])) .place-note,
+body:has(#lifePanel:not([hidden])) .place-note {display:none;}
+@media(max-width:700px) {
+  .place-note {top:calc(var(--top) + 59px);width:min(343px,calc(100vw - var(--left) - var(--right)));grid-template-columns:83px minmax(0,1fr);}
+  .place-note-copy {padding:8px 12px 10px;}
+  .place-note-close {width:39px;height:39px;}
+  .place-note-toggle {padding-right:24px;min-height:44px;}
+  .place-note p {font-size:.875rem;}
+  .place-note-folded {width:min(290px,calc(100vw - var(--left) - var(--right)));grid-template-columns:60px minmax(0,1fr);}
+  body.rx-walking .place-note {display:none;}
+}
+@media(max-height:510px) {
+  body.rx-walking .place-note {display:none;}
+}
