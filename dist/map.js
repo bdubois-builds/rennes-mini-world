@@ -9,14 +9,14 @@ const cam = { x: 0, y: 0, z: 0.1 };
 let minZ = 0.01; const MAXZ = 2.5;
 let anim = null, vel = null, sel = null;
 let locator = null, explorer = null;
+let hoveredPlace = null;
 let markersOn = true, visiblePins = [], shownScale = '';
 function endFollow() {
   anim = null; vel = null;
   drawLife.release?.();
 }
 function goToPlace(p) {
-  // Keep the pitch visible when framing the whole stadium.
-  selectPoi(p.name === 'Roazhon Park' ? null : p);
+  selectPoi(p);
   if (p.name === 'Roazhon Park') flyTo(15285, 27140, stadiumZoom());
   else flyTo(p.x, p.y, Math.max(.45, Math.min(.9, Math.max(W, H) / 2200)));
   hideHint();
@@ -45,21 +45,14 @@ function drawPins() {
     if (x < 18 || x > W-18 || y < 80 || y > H-76) continue;
     if (occupied.some(other => Math.hypot(other.x-x,other.y-y) < 42)) continue;
     occupied.push({x,y});
-    visiblePins.push({x,y:y-8,p});
-    ctx.save(); ctx.translate(x,y);
-    ctx.shadowColor = 'rgba(38,41,22,.36)'; ctx.shadowBlur = 3;
-    ctx.fillStyle = '#fff8e6'; ctx.strokeStyle = '#284638'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(-2,-4,-7,-7,-7,-11);
-    ctx.arc(0,-11,7,Math.PI,0); ctx.bezierCurveTo(7,-7,2,-4,0,0);
-    ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0,-11,2.3,0,Math.PI*2); ctx.fillStyle = '#9d492c'; ctx.fill();
-    ctx.restore();
+    visiblePins.push({x,y:y-10,p});
+    window.RennesPin.draw(ctx, p, x, y, cam.z, hoveredPlace === p);
   }
 }
-function nearestPin(x,y) {
+function nearestPin(x,y,slop = 22) {
   return visiblePins.reduce((best,pin) => {
     const distance = Math.hypot(x-pin.x,y-pin.y);
-    return distance < 22 && (!best || distance < best.distance) ? {p:pin.p,distance} : best;
+    return distance < slop && (!best || distance < best.distance) ? {p:pin.p,distance} : best;
   }, null)?.p;
 }
 
@@ -108,10 +101,11 @@ function prune() {
   const arr = [...cache.entries()].filter(([k]) => !k.startsWith(maxZ + '/')).sort((a, b) => a[1].t - b[1].t);
   for (let i = 0; i < arr.length - keep; i++) { cache.delete(arr[i][0]); }
 }
-function drawTile(z, tx, ty) {
+function drawTile(ctx, z, tx, ty, scale, pending) {
   const sc = 2 ** z, sz = TS * sc;
   const e = tile(z, tx, ty, true);
-  if (e && e.ok) { const iw = e.img.naturalWidth, ih = e.img.naturalHeight; ctx.drawImage(e.img, tx * sz, ty * sz, iw * sc + 0.75 / cam.z / dpr, ih * sc + 0.75 / cam.z / dpr); return; }
+  if (e && !e.ok) pending?.add(e.img);
+  if (e && e.ok) { const iw = e.img.naturalWidth, ih = e.img.naturalHeight; ctx.drawImage(e.img, tx * sz, ty * sz, iw * sc + 0.75 / scale, ih * sc + 0.75 / scale); return; }
   for (let zz = z + 1; zz <= maxZ; zz++) {
     const d = zz - z, ptx = tx >> d, pty = ty >> d;
     const p = tile(zz, ptx, pty, zz === maxZ || zz === z + 1);
@@ -119,7 +113,7 @@ function drawTile(z, tx, ty) {
       const psc = 2 ** zz;
       const sx = (tx * sz - ptx * TS * psc) / psc, sy = (ty * sz - pty * TS * psc) / psc, sw = sz / psc;
       const iw = Math.min(sw, p.img.naturalWidth - sx), ih = Math.min(sw, p.img.naturalHeight - sy);
-      if (iw > 0 && ih > 0) ctx.drawImage(p.img, sx, sy, iw, ih, tx * sz, ty * sz, iw * psc + 1 / cam.z, ih * psc + 1 / cam.z);
+      if (iw > 0 && ih > 0) ctx.drawImage(p.img, sx, sy, iw, ih, tx * sz, ty * sz, iw * psc + 0.75 / scale, ih * psc + 0.75 / scale);
       return;
     }
   }
@@ -128,32 +122,40 @@ function toScreen(x, y) { return [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam
 const stadiumImage = new Image();
 const stadium = {x:14680,y:26570,width:1254,height:1254};
 function stadiumZoom() { return Math.min(W / 1400, H / 1150, 1.35); }
-function draw() {
-  frame++;
-  const s = cam.z * dpr;
+function paintTerrain(ctx, view, pixelRatio, pending) {
+  const {width, height} = ctx.canvas;
+  const s = view.z * pixelRatio;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg') || '#d8ccb4';
-  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillRect(0, 0, width, height);
   if (!meta) return;
-  ctx.setTransform(s, 0, 0, s, cv.width / 2 - cam.x * s, cv.height / 2 - cam.y * s);
+  ctx.setTransform(s, 0, 0, s, width / 2 - view.x * s, height / 2 - view.y * s);
   if (bgImg && bgImg.complete && bgImg.naturalWidth) {
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
     ctx.drawImage(bgImg, meta.bg.x, meta.bg.y, meta.bg.w, meta.bg.h);
   }
+  if (bgImg && !bgImg.complete) pending?.add(bgImg);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  const x0 = cam.x - cv.width / 2 / s, x1 = cam.x + cv.width / 2 / s, y0 = cam.y - cv.height / 2 / s, y1 = cam.y + cv.height / 2 / s;
+  const x0 = view.x - width / 2 / s, x1 = view.x + width / 2 / s, y0 = view.y - height / 2 / s, y1 = view.y + height / 2 / s;
   const z = Math.max(0, Math.min(maxZ, Math.floor(-Math.log2(s * 1.15))));
   const sz = TS * 2 ** z, L = meta.levels[z];
   const tx0 = Math.max(0, Math.floor(x0 / sz)), tx1 = Math.min(L.cols - 1, Math.floor(x1 / sz));
   const ty0 = Math.max(0, Math.floor(y0 / sz)), ty1 = Math.min(L.rows - 1, Math.floor(y1 / sz));
-  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) drawTile(z, tx, ty);
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) drawTile(ctx, z, tx, ty, s, pending);
   if (x1 > stadium.x && x0 < stadium.x + stadium.width && y1 > stadium.y && y0 < stadium.y + stadium.height) {
     if (!stadiumImage.src) {
       stadiumImage.onload = () => dirty = true;
       stadiumImage.src = 'roazhon.webp';
     }
+    if (!stadiumImage.complete) pending?.add(stadiumImage);
     if (stadiumImage.complete && stadiumImage.naturalWidth) ctx.drawImage(stadiumImage, stadium.x, stadium.y, stadium.width, stadium.height);
   }
+  ctx.resetTransform();
+}
+function draw() {
+  frame++;
+  paintTerrain(ctx, cam, dpr);
+  if (!meta) return;
   // hamlet labels
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const la = !markersOn ? 0 : cam.z < 0.035 ? (cam.z - 0.018) / 0.017 : cam.z > 0.2 ? 1 - (cam.z - 0.2) / 0.12 : 1;
@@ -183,6 +185,48 @@ function draw() {
   }
   prune();
 }
+// Capture the camera, vehicles and light at the same instant. The offscreen
+// terrain pass can then wait for sharper tiles without moving the composition.
+async function snapshot() {
+  if (!meta || !W || !H) throw new Error('Carte en cours de chargement');
+  const view = {...cam};
+  const mode = window.RennesLight.getMode();
+  const width = W, height = H;
+  const ratio = Math.min(2.5, 2200 / Math.max(width, height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const g = canvas.getContext('2d', {alpha: false});
+  const vehicles = document.createElement('canvas');
+  const live = $('lifeCanvas');
+  vehicles.width = live.width;
+  vehicles.height = live.height;
+  if (live.width && live.height) vehicles.getContext('2d').drawImage(live, 0, 0);
+
+  let title = 'Rennes';
+  if (sel && Math.abs(sel.x-view.x)*view.z < width*.48 && Math.abs(sel.y-view.y)*view.z < height*.48) title = sel.name;
+  else if (view.z >= .20) {
+    const near = meta.pois.map(p => ({p, dist: Math.hypot(p.x - view.x, p.y - view.y)}))
+      .sort((a,b) => a.dist - b.dist)[0];
+    if (near && near.dist < 320 && near.dist*view.z < Math.min(width,height)*.26) title = near.p.name;
+  }
+  const pending = new Set();
+  paintTerrain(g, view, ratio, pending);
+  if (pending.size) {
+    let deadline;
+    try {
+      await Promise.race([
+        Promise.allSettled([...pending].map(img => img.decode())),
+        new Promise(resolve => { deadline = setTimeout(resolve, 3000); })
+      ]);
+    } finally { clearTimeout(deadline); }
+    paintTerrain(g, view, ratio);
+  }
+  if (vehicles.width && vehicles.height) g.drawImage(vehicles, 0, 0, canvas.width, canvas.height);
+  window.RennesLight.paint(g, canvas.width, canvas.height, mode);
+  return {canvas, title};
+}
+window.RennesView = {snapshot};
 const drawLife=window.installRennesLife({canvas:$('lifeCanvas'),camera:cam,view:()=>({width:W,height:H,dpr}),fly:(x,y,z,t)=>{explorer?.stop();selectPoi(null);flyTo(x,y,z,t)}, follow:(x,y)=>{if(!anim){cam.x=x;cam.y=y;clampCam();dirty=true;}}, reducedMotion:reduce});
 function loop(t) {
   if (anim) {
@@ -220,13 +264,21 @@ const ptrs = new Map(); let last = null, pinch = null, lastTap = null, moved = 0
 cv.addEventListener('pointerdown', e => {
   if (e.button !== 0 && e.pointerType !== 'touch') return;
   endFollow(); cv.focus({preventScroll:true});
+  hoveredPlace = null; cv.classList.remove('interactive');
   cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   anim = null; vel = null; moved = 0; cv.classList.add('drag'); closePanels();
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; }
+  if (ptrs.size === 2) { moved = 99; lastTap = null; const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; }
   last = { x: e.clientX, y: e.clientY, t: performance.now() };
 });
 cv.addEventListener('pointermove', e => {
-  if (!ptrs.has(e.pointerId)) return;
+  if (!ptrs.has(e.pointerId)) {
+    if (e.pointerType === 'mouse' && !ptrs.size) {
+      const p = nearestPin(e.clientX, e.clientY, 15);
+      if (p !== hoveredPlace) { hoveredPlace = p; dirty = true; }
+      cv.classList.toggle('interactive', !!p || !!drawLife.hit?.(e.clientX, e.clientY));
+    }
+    return;
+  }
   const p = ptrs.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
   if (ptrs.size >= 2 && pinch) {
@@ -241,9 +293,13 @@ cv.addEventListener('pointermove', e => {
     const t = performance.now(); vel = { x: dx * 16 / Math.max(8, t - last.t), y: dy * 16 / Math.max(8, t - last.t) }; last = { x: e.clientX, y: e.clientY, t };
   }
 });
+cv.addEventListener('pointerleave', () => {
+  hoveredPlace = null; cv.classList.remove('interactive'); dirty = true;
+});
 function up(e) {
   if (!ptrs.delete(e.pointerId)) return;
   if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 1) { const [remaining] = ptrs.values(); last = {...remaining, t:performance.now()}; }
   if (e.type === 'pointercancel') { moved = 99; vel = null; lastTap = null; }
   if (ptrs.size === 0) {
     cv.classList.remove('drag');
@@ -253,7 +309,11 @@ function up(e) {
       if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<28) { vel = null; const f = 2; const mx = cam.x + (e.clientX - W / 2) / cam.z, my = cam.y + (e.clientY - H / 2) / cam.z; flyTo(cam.x + (mx - cam.x) * (1 - 1 / f), cam.y + (my - cam.y) * (1 - 1 / f), cam.z * f, 420); lastTap = null; }
       else {
         lastTap = {t:now,x:e.clientX,y:e.clientY}; vel = null;
-        const p = nearestPin(e.clientX,e.clientY);
+        const directPin = nearestPin(e.clientX,e.clientY,14);
+        if (!directPin && drawLife.pick?.(e.clientX,e.clientY,e.pointerType)) {
+          lastTap = null; hideHint(); return;
+        }
+        const p = directPin || nearestPin(e.clientX,e.clientY);
         if (p || sel) { explorer?.stop(); selectPoi(p || null); hideHint(); }
       }
     }
@@ -305,10 +365,11 @@ $('lifeBtn').addEventListener('click', () => {
 $('cityBtn').onclick = () => toggle('cityBtn', 'aboutPanel');
 $('exploreBtn').onclick = () => toggle('exploreBtn', 'explorePanel');
 function selectPoi(p) {
-  sel = p; const c = $('card');
+  sel = p; window.RennesPlaces.show(p); const c = $('card');
   if (!p) { c.hidden = true; dirty = true; return; }
   c.querySelector('b').textContent = p.name; c.querySelector('span').textContent = p.desc; c.style.visibility = 'hidden'; c.hidden = false; dirty = true;
 }
+window.addEventListener('rennes:place-dismiss', () => selectPoi(null));
 Promise.resolve(window.rennesAtlas).then(m => {
   meta = m; TS = m.tile; maxZ = m.levels.length - 1;
   have = m.levels.map(l => new Set(l.tiles));
@@ -331,7 +392,9 @@ Promise.resolve(window.rennesAtlas).then(m => {
       else flyTo(x, y, z, 680);
     }
   });
-  locator.restore();
+  // Inline scripts finish initializing the light controls before restoring a shared view.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', locator.restore, {once:true});
+  else locator.restore();
   $('load').hidden = true;
   dirty = true;
 }).catch(() => { $('load').textContent = 'Impossible de charger la carte.'; });

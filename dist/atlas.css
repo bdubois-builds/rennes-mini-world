@@ -85,3 +85,5 @@ body:has(#lifePanel:not([hidden])) .loc {visibility:hidden}
   body.rx-walking .loc {visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;transition-duration:0s!important}}
+
+#map.interactive:not(.drag) {cursor:pointer}

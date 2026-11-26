@@ -87,18 +87,24 @@
     }
     function parseHash(hash) {
       const pattern = /^#vue=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/;
-      const match = pattern.exec(hash);
+      const [position, ...options] = String(hash).split('&');
+      const match = pattern.exec(position);
       if (!match) return null;
-      const v = {x: Number(match[1]), y: Number(match[2]), z: Number(match[3])};
+      const v = {x: Number(match[1]), y: Number(match[2]), z: Number(match[3]), light: new URLSearchParams(options.join('&')).get('lumiere')};
       return isView(v) ? v : null;
     }
-    function encodeView({x, y, z}) {
-      return '#vue=' + [x.toFixed(2), y.toFixed(2), z.toFixed(8)].join(',');
+    function encodeView({x, y, z, light}) {
+      const position = '#vue=' + [x.toFixed(2), y.toFixed(2), z.toFixed(8)].join(',');
+      return light ? position + '&lumiere=' + encodeURIComponent(light) : position;
+    }
+    function goToView(v, instant) {
+      if (v.light) window.RennesLight?.setMode(v.light, {persist:false});
+      move(v.x, v.y, v.z, instant);
     }
     function restore() {
       const target = parseHash(location.hash);
       if (!target) return false;
-      move(target.x, target.y, target.z, true);
+      goToView(target, true);
       return true;
     }
     // The rest of the viewer owns named destinations (including #roazhon-park).
@@ -106,7 +112,7 @@
     window.addEventListener('hashchange', () => {
       if (restore()) return;
       const prior = history.state && history.state.rennesPriorView;
-      if (isView(prior)) move(prior.x, prior.y, prior.z, true);
+      if (isView(prior)) goToView(prior, true);
     });
     function notice(message) {
       clearTimeout(statusTimer);
@@ -124,7 +130,7 @@
     updateBookmark();
     save.addEventListener('click', () => {
       const point = getView();
-      bookmark = {x: point.x, y: point.y, z: point.z};
+      bookmark = {x: point.x, y: point.y, z: point.z, light:window.RennesLight?.getMode()};
       let message = 'Repère enregistré sur cet appareil.';
       try { localStorage.setItem(bookmarkKey, encodeView(bookmark)); }
       catch { message = 'Repère enregistré pour cette visite.'; }
@@ -132,10 +138,10 @@
       notice(message);
     });
     recall.addEventListener('click', () => {
-      if (bookmark) move(bookmark.x, bookmark.y, bookmark.z, false);
+      if (bookmark) goToView(bookmark, false);
     });
     share.addEventListener('click', async () => {
-      const view = getView();
+      const view = {...getView(), light:window.RennesLight?.getMode()};
       const target = new URL(location.href);
       target.hash = encodeView(view);
       manualLink.hidden = true;
@@ -144,7 +150,7 @@
       const link = local ? target.hash : target.href;
       if (!local && location.hash !== target.hash) {
         try {
-          const state = { ...history.state, rennesPriorView: { x: view.x, y: view.y, z: view.z }};
+          const state = { ...history.state, rennesPriorView: { x: view.x, y: view.y, z: view.z, light: view.light }};
           history.replaceState(state, '', location.href);
           history.pushState(null, '', target.href);
         } catch {}
