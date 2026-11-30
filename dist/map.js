@@ -228,6 +228,7 @@ async function snapshot() {
 }
 window.RennesView = {snapshot};
 const drawLife=window.installRennesLife({canvas:$('lifeCanvas'),camera:cam,view:()=>({width:W,height:H,dpr}),fly:(x,y,z,t)=>{explorer?.stop();selectPoi(null);flyTo(x,y,z,t)}, follow:(x,y)=>{if(!anim){cam.x=x;cam.y=y;clampCam();dirty=true;}}, reducedMotion:reduce});
+const drawScenes=installScenes({camera:cam,view:()=>({width:W,height:H,dpr}),go:(x,y,z)=>{endFollow();explorer?.stop();closePanels();selectPoi(null);flyTo(x,y,z,600)}});
 function loop(t) {
   if (anim) {
     const k = Math.min(1, (t - anim.t0) / anim.d), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
@@ -243,6 +244,7 @@ function loop(t) {
   if (meta) drawLife.advance?.(t);
   if (dirty) { dirty = false; draw(); }
   if (meta) drawLife(t);
+  if (meta) drawScenes(t);
   requestAnimationFrame(loop);
 }
 function flyTo(x, y, z, d) {

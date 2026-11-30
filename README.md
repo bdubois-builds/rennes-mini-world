@@ -4,6 +4,10 @@ Carte peinte de Rennes à explorer en zoom profond, avec 12 lieux illustrés, de
 
 ![Carte postale du Roazhon Park à l’heure dorée](apercus/Roazhon-Park-heure-doree.png)
 
+## Vie de la carte
+
+Ouvrez « Vie de la carte » pour explorer le métro souterrain, le marché des Lices, un soir de match au Roazhon Park ou le cortège imaginaire à République. La vue métro présente les prochains passages STAR pour la station sélectionnée. Les mouvements des rames sont illustratifs.
+
 ## Héberger la carte
 
 Le site est statique. Copiez le contenu de `dist/`, ou décompressez le ZIP de l’édition, dans le dossier public de votre hébergeur. Le fichier `index.html` et ses sous-dossiers doivent rester ensemble. Les chemins sont relatifs et fonctionnent aussi sous un sous-chemin.
