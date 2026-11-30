@@ -202,6 +202,9 @@ async function snapshot() {
   vehicles.width = live.width;
   vehicles.height = live.height;
   if (live.width && live.height) vehicles.getContext('2d').drawImage(live, 0, 0);
+  // The metro plan keeps its own colours, on screen and on the postcard.
+  const plan = document.body.classList.contains('rx-metro');
+  const night = plan ? null : drawNight.snapshot();
   // An open scene belongs to the postcard too, under the same light.
   const sceneLayer = drawScenes.canvas;
   let scene = null;
@@ -234,12 +237,25 @@ async function snapshot() {
   if (vehicles.width && vehicles.height) g.drawImage(vehicles, 0, 0, canvas.width, canvas.height);
   if (scene) g.drawImage(scene, 0, 0, canvas.width, canvas.height);
   if (scene && drawScenes.title()) title = drawScenes.title();
-  window.RennesLight.paint(g, canvas.width, canvas.height, mode);
+  if (!plan) window.RennesLight.paint(g, canvas.width, canvas.height, mode);
+  if (night) {
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    g.globalAlpha = night.strength;
+    g.drawImage(night.canvas, 0, 0, canvas.width, canvas.height);
+    g.restore();
+  }
   return {canvas, title};
 }
 window.RennesView = {snapshot};
 const drawLife=window.installRennesLife({canvas:$('lifeCanvas'),camera:cam,view:()=>({width:W,height:H,dpr}),fly:(x,y,z,t)=>{explorer?.stop();selectPoi(null);flyTo(x,y,z,t)}, follow:(x,y)=>{if(!anim){cam.x=x;cam.y=y;clampCam();dirty=true;}}, reducedMotion:reduce});
 const drawScenes = window.installRennesScenes({camera: cam, view: () => ({width: W, height: H, dpr}), go: (x, y, z) => { endFollow(); explorer?.stop(); closePanels(); selectPoi(null); flyTo(x, y, z, 600); }});
+const drawNight = window.installRennesNight({
+  camera: cam, view: () => ({width: W, height: H, dpr}),
+  levels: () => meta && {size: TS, maxZ, levels: meta.levels},
+  tileImage: (z, x, y) => { const e = have[z]?.has(x + '_' + y) ? tile(z, x, y, true) : null; return e && e.ok ? e.img : null; },
+  life: drawLife, scenes: drawScenes
+});
 function loop(t) {
   if (anim) {
     const k = Math.min(1, (t - anim.t0) / anim.d), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
@@ -256,6 +272,7 @@ function loop(t) {
   if (dirty) { dirty = false; draw(); }
   if (meta) drawLife(t);
   if (meta) drawScenes(t);
+  if (meta) drawNight(t);
   requestAnimationFrame(loop);
 }
 function flyTo(x, y, z, d) {

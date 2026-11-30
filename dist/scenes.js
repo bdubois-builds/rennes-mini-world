@@ -9,7 +9,7 @@ window.installRennesScenes = function ({camera, view, go}) {
     const scenes = {
     metro: {slug: 'metro', title: 'Métro souterrain', note: 'Plan des lignes · circulation illustrée'},
     market: {slug: 'marche', title: 'Marché des Lices', note: 'Samedi matin · scène illustrée', at: [24520, 22250]},
-    stadium: {slug: 'match', title: 'Soir de match', note: 'Roazhon Park · scène illustrée', at: [15150, 27190], light: 'blue'},
+    stadium: {slug: 'match', title: 'Soir de match', note: 'Roazhon Park · scène illustrée', at: [15150, 27190], light: 'night'},
     march: {slug: 'cortege', title: 'Le cortège', note: 'République · manifestation imaginaire', at: [26495, 22950]}
   };
   const sceneZoom = .62, secondsPerStop = 7, trainsPerLine = 4;

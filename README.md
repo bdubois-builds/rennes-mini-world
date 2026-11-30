@@ -6,6 +6,8 @@ Carte peinte de Rennes à explorer en zoom profond, avec 12 lieux illustrés, de
 
 ## Vie de la carte
 
+Quatre lumières sont proposées : jour, heure dorée, heure bleue et nuit. La nuit, les fenêtres des façades peintes s’allument, les rues prennent la teinte des lampadaires, les voitures roulent phares allumés et le Roazhon Park est éclairé. « Faire tomber la nuit » enchaîne les quatre lumières en une dizaine de secondes.
+
 Ouvrez « Vie de la carte » pour explorer le métro souterrain, le marché des Lices, un soir de match au Roazhon Park ou le cortège imaginaire à République. La vue métro présente les prochains passages STAR pour la station sélectionnée. Les mouvements des rames sont illustratifs. Touchez une station sur le plan pour la choisir.
 
 Un lien terminé par `#scene=metro`, `#scene=marche`, `#scene=match` ou `#scene=cortege` ouvre directement la scène. Une carte postale créée pendant une scène la conserve, avec sa lumière.
