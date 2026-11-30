@@ -36,7 +36,7 @@
 .scene-menu-buttons button:hover {background:#e6dcc1}
 .scene-menu-buttons button[aria-pressed=true] {color:#fbf6e8; background:#193d32; border-color:#193d32}
 
-#sceneCard {position:fixed; z-index:4; left:var(--left); bottom:calc(var(--bottom) + 56px); max-width:min(310px,calc(100vw - 2 * var(--left))); padding:12px 40px 12px 15px; color:#264137; background:#fff8e8; border:1px solid #c4b598; border-radius:12px; box-shadow:0 4px 20px #152c3340}
+#sceneCard {position:fixed; z-index:4; left:var(--left); bottom:calc(var(--bottom) + 56px); width:min(310px,calc(100vw - 2 * var(--left))); padding:12px 40px 12px 15px; color:#264137; background:#fff8e8; border:1px solid #c4b598; border-radius:12px; box-shadow:0 4px 20px #152c3340}
 #sceneCard small,#sceneCard strong,#sceneCard output {display:block}
 #sceneCard small {margin-bottom:5px; font:12px system-ui,sans-serif}
 #sceneCard strong {font:22px Georgia,serif}
@@ -44,7 +44,13 @@
 #sceneCard .station {margin-top:8px; font:14px system-ui,sans-serif}
 #sceneCard select {max-width:185px; font:inherit}
 #sceneCard .fit {display:block; margin-top:7px; border:0; padding:0; color:#903f25; background:none; font:500 14px/1.2 system-ui,sans-serif; text-decoration:underline; text-decoration-color:#bb8b6c; text-underline-offset:3px}
-#sceneCard output {margin-top:7px; white-space:pre-line}
+#sceneCard output {margin-top:8px; color:#58625a; font-size:12px}
+#sceneCard .departures {list-style:none; margin:4px 0 0; padding:0}
+#sceneCard .departures li {display:flex; align-items:center; gap:8px; min-height:28px; border-top:1px solid #e3d9c0}
+#sceneCard .departures b {flex:none; width:20px; height:20px; border-radius:50%; color:#162c39; font:700 12px/20px system-ui,sans-serif; text-align:center}
+#sceneCard .departures span:first-of-type {flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#sceneCard .departures .wait {flex:none; font-weight:600; font-variant-numeric:tabular-nums}
+#sceneCard .departures .planned .wait {color:#58625a; font-weight:400}
 #sceneCard button:focus-visible,#sceneCard select:focus-visible {outline:2px solid #a3482d; outline-offset:2px}
 /* The mini-map would cover the plan, and on a phone the scene card. */
 body.rx-metro .loc {visibility:hidden}

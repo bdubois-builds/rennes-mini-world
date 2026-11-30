@@ -233,6 +233,7 @@ async function snapshot() {
   }
   if (vehicles.width && vehicles.height) g.drawImage(vehicles, 0, 0, canvas.width, canvas.height);
   if (scene) g.drawImage(scene, 0, 0, canvas.width, canvas.height);
+  if (scene && drawScenes.title()) title = drawScenes.title();
   window.RennesLight.paint(g, canvas.width, canvas.height, mode);
   return {canvas, title};
 }
@@ -287,7 +288,7 @@ cv.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse' && !ptrs.size) {
       const p = nearestPin(e.clientX, e.clientY, 15);
       if (p !== hoveredPlace) { hoveredPlace = p; dirty = true; }
-      cv.classList.toggle('interactive', !!p || !!drawLife.hit?.(e.clientX, e.clientY));
+      cv.classList.toggle('interactive', !!p || !!drawLife.hit?.(e.clientX, e.clientY) || drawScenes.hit(e.clientX, e.clientY));
     }
     return;
   }
@@ -321,6 +322,7 @@ function up(e) {
       if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<28) { vel = null; const f = 2; const mx = cam.x + (e.clientX - W / 2) / cam.z, my = cam.y + (e.clientY - H / 2) / cam.z; flyTo(cam.x + (mx - cam.x) * (1 - 1 / f), cam.y + (my - cam.y) * (1 - 1 / f), cam.z * f, 420); lastTap = null; }
       else {
         lastTap = {t:now,x:e.clientX,y:e.clientY}; vel = null;
+        if (drawScenes.pick(e.clientX, e.clientY, e.pointerType)) { lastTap = null; hideHint(); return; }
         const directPin = nearestPin(e.clientX,e.clientY,14);
         if (!directPin && drawLife.pick?.(e.clientX,e.clientY,e.pointerType)) {
           lastTap = null; hideHint(); return;
@@ -405,8 +407,14 @@ Promise.resolve(window.rennesAtlas).then(m => {
     }
   });
   // Inline scripts finish initializing the light controls before restoring a shared view.
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', locator.restore, {once:true});
-  else locator.restore();
+  // A link ending in #scene=metro, marche, match or cortege opens on that scene.
+  const restore = () => {
+    locator.restore();
+    const scene = /^#scene=([a-z]+)$/.exec(location.hash);
+    if (scene && drawScenes.open(scene[1])) hideHint();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore, {once:true});
+  else restore();
   $('load').hidden = true;
   dirty = true;
 }).catch(() => { $('load').textContent = 'Impossible de charger la carte.'; });

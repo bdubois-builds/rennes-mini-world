@@ -6,7 +6,9 @@ Carte peinte de Rennes à explorer en zoom profond, avec 12 lieux illustrés, de
 
 ## Vie de la carte
 
-Ouvrez « Vie de la carte » pour explorer le métro souterrain, le marché des Lices, un soir de match au Roazhon Park ou le cortège imaginaire à République. La vue métro présente les prochains passages STAR pour la station sélectionnée. Les mouvements des rames sont illustratifs.
+Ouvrez « Vie de la carte » pour explorer le métro souterrain, le marché des Lices, un soir de match au Roazhon Park ou le cortège imaginaire à République. La vue métro présente les prochains passages STAR pour la station sélectionnée. Les mouvements des rames sont illustratifs. Touchez une station sur le plan pour la choisir.
+
+Un lien terminé par `#scene=metro`, `#scene=marche`, `#scene=match` ou `#scene=cortege` ouvre directement la scène. Une carte postale créée pendant une scène la conserve, avec sa lumière.
 
 ## Héberger la carte
 

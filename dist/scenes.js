@@ -7,10 +7,10 @@ window.installRennesScenes = function ({camera, view, go}) {
     b: {color: '#8ae5ae', stops: 'SJG LCO CLE MAB COL GAR SGE STA JFE GCH LGA IJC BUN ATA CVI'.split(' ')}
   };
     const scenes = {
-    metro: {title: 'Métro souterrain', note: 'Plan des lignes · circulation illustrée'},
-    market: {title: 'Marché des Lices', note: 'Samedi matin · scène illustrée', at: [24520, 22250]},
-    stadium: {title: 'Soir de match', note: 'Roazhon Park · scène illustrée', at: [15150, 27190], light: 'blue'},
-    march: {title: 'Le cortège', note: 'République · manifestation imaginaire', at: [26495, 22950]}
+    metro: {slug: 'metro', title: 'Métro souterrain', note: 'Plan des lignes · circulation illustrée'},
+    market: {slug: 'marche', title: 'Marché des Lices', note: 'Samedi matin · scène illustrée', at: [24520, 22250]},
+    stadium: {slug: 'match', title: 'Soir de match', note: 'Roazhon Park · scène illustrée', at: [15150, 27190], light: 'blue'},
+    march: {slug: 'cortege', title: 'Le cortège', note: 'République · manifestation imaginaire', at: [26495, 22950]}
   };
   const sceneZoom = .62, secondsPerStop = 7, trainsPerLine = 4;
   const starUrl = 'https://data.explore.star.fr/api/explore/v2.1/catalog/datasets/tco-metro-circulation-passages-tr/records?';
@@ -25,6 +25,10 @@ window.installRennesScenes = function ({camera, view, go}) {
     {from: [15025, 27182], to: [15394, 26951], fans: 96},
     {from: [15462, 26965], to: [15606, 27074], fans: 38}
   ];
+  // The pitch as painted: one corner and its two touchlines.
+  const pitch = {corner: [15028, 27233], length: [385, -242], width: [185, 152]};
+  // 4-4-2, as [along the pitch, across it] for the side defending the near goal.
+  const formation = [[.04, .5], [.2, .15], [.18, .38], [.18, .62], [.2, .85], [.36, .12], [.33, .4], [.33, .6], [.36, .88], [.47, .38], [.47, .62]];
   const forecourt = {from: [14700, 27330], to: [14905, 27500], walkers: 22, width: 16};
   const marchRoute = {from: [26150, 23024], to: [26840, 22838], walkers: 78, width: 9};
 
@@ -77,7 +81,9 @@ window.installRennesScenes = function ({camera, view, go}) {
   fitButton.textContent = 'Voir tout le réseau';
   const output = document.createElement('output');
   output.setAttribute('aria-live', 'polite');
-  stationRow.append(stationLabel, fitButton, output);
+  const departures = document.createElement('ul');
+  departures.className = 'departures';
+  stationRow.append(stationLabel, fitButton, output, departures);
   card.append(leaveButton, cardNote, cardTitle, stationRow);
   document.body.append(card);
 
@@ -97,6 +103,7 @@ window.installRennesScenes = function ({camera, view, go}) {
     borrowedLight = null;
   }
   function stopMetro() {
+    departures.replaceChildren();
     clearInterval(timer);
     request?.abort();
     request = null;
@@ -165,6 +172,7 @@ window.installRennesScenes = function ({camera, view, go}) {
     const controller = new AbortController();
     request = controller;
     predictions = [];
+    departures.replaceChildren();
     output.textContent = 'Consultation de STAR…';
     const now = new Date();
     const name = stations[station.value][0].replaceAll("'", "''");
@@ -191,15 +199,51 @@ window.installRennesScenes = function ({camera, view, go}) {
         seen.add(key);
         // Round down so that "imminent" and the halo on the plan agree.
         const minutes = Math.floor(seconds / 60);
-        rows.push(line.toUpperCase() + ' · ' + r.destination + ' · ' + (minutes ? minutes + ' min' : 'imminent') + (measured ? ' · direct' : ' · prévu'));
+        const row = document.createElement('li');
+        const badge = document.createElement('b');
+        badge.textContent = line.toUpperCase();
+        badge.style.background = lines[line]?.color || '#d8cfb9';
+        const destination = document.createElement('span');
+        destination.textContent = r.destination;
+        const wait = document.createElement('span');
+        wait.className = 'wait';
+        wait.textContent = minutes ? minutes + ' min' : 'imminent';
+        // Timetable times, as opposed to measured ones, are marked as such.
+        if (!measured) { wait.textContent += ' · prévu'; row.className = 'planned'; }
+        row.append(badge, destination, wait);
+        rows.push(row);
       }
       const time = now.toLocaleTimeString('fr-FR', {timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit'});
-      output.textContent = rows.length ? 'Passages STAR · ' + time + '\n' + rows.join('\n') : 'STAR · Aucun départ annoncé';
+      departures.replaceChildren(...rows);
+      output.textContent = rows.length ? 'Passages STAR · ' + time : 'STAR · Aucun départ annoncé';
     } catch {
       if (request === controller) output.textContent = 'Horaires STAR indisponibles · plan accessible';
     } finally {
       clearTimeout(timeout);
     }
+  }
+
+  // Station under a screen point while the plan is open.
+  function stationAt(sx, sy, reach = 18) {
+    if (active !== 'metro') return null;
+    const {width, height} = view(), z = camera.z;
+    let best = null, bestDistance = reach;
+    for (const [code, [, x, y]] of Object.entries(stations)) {
+      const distance = Math.hypot((x - camera.x) * z + width / 2 - sx, (y - camera.y) * z + height / 2 - sy);
+      if (distance < bestDistance) { best = code; bestDistance = distance; }
+    }
+    return best;
+  }
+  function pick(sx, sy, pointerType) {
+    const code = stationAt(sx, sy, pointerType === 'touch' ? 26 : 18);
+    if (!code) return false;
+    if (code !== station.value) { station.value = code; passages(); }
+    return true;
+  }
+  function open(slug) {
+    const id = Object.keys(scenes).find(key => scenes[key].slug === slug);
+    if (id) enter(id);
+    return Boolean(id);
   }
 
   station.addEventListener('change', passages);
@@ -369,6 +413,25 @@ window.installRennesScenes = function ({camera, view, go}) {
         }});
       }
     }
+    // Two elevens follow the ball around the painted pitch.
+    const onPitch = (a, b) => [
+      pitch.corner[0] + pitch.length[0] * a + pitch.width[0] * b,
+      pitch.corner[1] + pitch.length[1] * a + pitch.width[1] * b
+    ];
+    const ball = [.5 + .4 * Math.sin(clock * .21), .5 + .34 * Math.sin(clock * .33 + 1.3)];
+    for (let side = 0; side < 2; side++) {
+      formation.forEach(([a, b], i) => {
+        const home = side ? [1 - a, 1 - b] : [a, b];
+        const pull = i ? .22 : .04;
+        const pa = home[0] + (ball[0] - home[0]) * pull + Math.sin(clock * .7 + i * 2.3 + side) * .012;
+        const pb = home[1] + (ball[1] - home[1]) * pull + Math.cos(clock * .6 + i * 1.7 + side) * .02;
+        const [x, y] = onPitch(pa, pb);
+        const shirt = i ? (side ? '#f3ece0' : '#b62f37') : (side ? '#3f8f5b' : '#e3b23c');
+        items.push({y, draw: () => person(x, y, shirt)});
+      });
+    }
+    const [bx, by] = onPitch(...ball);
+    items.push({y: by, draw() { dot(bx + 1.5, by + 1, 2.4, '#1f2a1f55'); dot(bx, by - 1.5, 2.2, '#ffffff'); }});
     // Late supporters cross the forecourt towards the gates.
     for (let i = 0; i < forecourt.walkers; i++) {
       const t = (noise(i, 3) + clock * .018) % 1;
@@ -419,5 +482,9 @@ window.installRennesScenes = function ({camera, view, go}) {
     else drawMarch();
   }
   render.canvas = layer;
+  render.pick = pick;
+  render.hit = (sx, sy) => Boolean(stationAt(sx, sy));
+  render.open = open;
+  render.title = () => active && active !== 'metro' ? scenes[active].title : '';
   return render;
 };
