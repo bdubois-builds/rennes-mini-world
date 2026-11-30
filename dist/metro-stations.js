@@ -1,4 +1,5 @@
-const metroStations = {
+// Station code: [name, x, y] in native mosaic pixels.
+window.rennesMetroStations = {
   "PON": [
     "Pontchaillou",
     19179,

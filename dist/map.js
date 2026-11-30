@@ -202,6 +202,15 @@ async function snapshot() {
   vehicles.width = live.width;
   vehicles.height = live.height;
   if (live.width && live.height) vehicles.getContext('2d').drawImage(live, 0, 0);
+  // An open scene belongs to the postcard too, under the same light.
+  const sceneLayer = drawScenes.canvas;
+  let scene = null;
+  if (!sceneLayer.hidden && sceneLayer.width && sceneLayer.height) {
+    scene = document.createElement('canvas');
+    scene.width = sceneLayer.width;
+    scene.height = sceneLayer.height;
+    scene.getContext('2d').drawImage(sceneLayer, 0, 0);
+  }
 
   let title = 'Rennes';
   if (sel && Math.abs(sel.x-view.x)*view.z < width*.48 && Math.abs(sel.y-view.y)*view.z < height*.48) title = sel.name;
@@ -223,12 +232,13 @@ async function snapshot() {
     paintTerrain(g, view, ratio);
   }
   if (vehicles.width && vehicles.height) g.drawImage(vehicles, 0, 0, canvas.width, canvas.height);
+  if (scene) g.drawImage(scene, 0, 0, canvas.width, canvas.height);
   window.RennesLight.paint(g, canvas.width, canvas.height, mode);
   return {canvas, title};
 }
 window.RennesView = {snapshot};
 const drawLife=window.installRennesLife({canvas:$('lifeCanvas'),camera:cam,view:()=>({width:W,height:H,dpr}),fly:(x,y,z,t)=>{explorer?.stop();selectPoi(null);flyTo(x,y,z,t)}, follow:(x,y)=>{if(!anim){cam.x=x;cam.y=y;clampCam();dirty=true;}}, reducedMotion:reduce});
-const drawScenes=installScenes({camera:cam,view:()=>({width:W,height:H,dpr}),go:(x,y,z)=>{endFollow();explorer?.stop();closePanels();selectPoi(null);flyTo(x,y,z,600)}});
+const drawScenes = window.installRennesScenes({camera: cam, view: () => ({width: W, height: H, dpr}), go: (x, y, z) => { endFollow(); explorer?.stop(); closePanels(); selectPoi(null); flyTo(x, y, z, 600); }});
 function loop(t) {
   if (anim) {
     const k = Math.min(1, (t - anim.t0) / anim.d), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;

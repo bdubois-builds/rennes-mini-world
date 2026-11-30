@@ -61,7 +61,8 @@
   const layer = document.createElement('div');
   layer.className = 'atlas-light-layer';
   layer.setAttribute('aria-hidden', 'true');
-  map.after(layer);
+  // Scenes sit under the light plates so that they take the same tint as the map.
+  (document.getElementById('sceneLayer') || map).after(layer);
 
   const options = new Map();
   function setMode(key, {persist = true} = {}) {
