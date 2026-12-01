@@ -12,6 +12,8 @@ Ouvrez « Vie de la carte » pour explorer le métro souterrain, le marché des 
 
 Un lien terminé par `#scene=metro`, `#scene=marche`, `#scene=match` ou `#scene=cortege` ouvre directement la scène. Une carte postale créée pendant une scène la conserve, avec sa lumière.
 
+« Activer le son », en haut de « Vie de la carte », fait entendre la carte : le vent vu de haut, puis la rumeur de la ville, l’eau près de la Vilaine, les voitures qui passent, l’avion, les oiseaux le jour et les grillons la nuit. Les cloches de la cathédrale et de la mairie sonnent quand on s’en approche. Chaque scène a son ambiance : le brouhaha du marché, les chants et le sifflet du match, le tambour et le mégaphone du cortège, le carillon du métro quand une rame arrive à la station choisie. Tous les sons sont synthétisés dans le navigateur, sans fichier audio.
+
 ## Héberger la carte
 
 Le site est statique. Copiez le contenu de `dist/`, ou décompressez le ZIP de l’édition, dans le dossier public de votre hébergeur. Le fichier `index.html` et ses sous-dossiers doivent rester ensemble. Les chemins sont relatifs et fonctionnent aussi sous un sous-chemin.

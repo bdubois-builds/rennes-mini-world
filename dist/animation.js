@@ -558,6 +558,15 @@ window.installRennesLife = function ({canvas, camera, view, fly, follow, reduced
       target.restore();
     }
   };
+  // What can be heard: how many cars are on screen, and the plane with its place across the screen.
+  render.heard = () => {
+    const heard = {cars: 0, plane: null};
+    for (const {subject, x} of painted) {
+      if (subject.kind === 'car') heard.cars++;
+      else if (subject.kind === 'plane') heard.plane = {x};
+    }
+    return heard;
+  };
   render.pick = pick;
   render.hit = (x, y, pointerType) => Boolean(paintedAt(x, y, pointerType));
   render.release = release;

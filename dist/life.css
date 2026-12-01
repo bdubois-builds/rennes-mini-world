@@ -25,6 +25,13 @@
 #lifePanel .life-location {margin:1px 0 0; color:#365947; font-size:14px; font-weight:600}
 #lifePanel .life-stop {padding:5px 0 9px; border:0; color:#903f25; text-decoration:underline; text-underline-offset:3px; font-size:14px}
 #lifePanel button:focus-visible,#lifePanel input:focus-visible {outline:2px solid #a3482d; outline-offset:2px}
+#lifePanel .sound-row {display:flex; align-items:center; gap:10px; margin:0 0 10px}
+#lifePanel .sound-toggle {flex:none; display:flex; align-items:center; gap:7px; min-height:40px; border:1px solid #c2b79c; border-radius:8px; padding:8px 11px; color:#193d32; background:#f1ebd8; font:600 14px/1.2 system-ui,sans-serif}
+#lifePanel .sound-toggle svg {width:20px; height:20px; fill:currentColor; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+#lifePanel .sound-toggle .sound-waves {fill:none; opacity:.3}
+#lifePanel .sound-toggle[aria-pressed=true] {color:#fbf6e8; background:#193d32; border-color:#193d32}
+#lifePanel .sound-toggle[aria-pressed=true] .sound-waves {opacity:1}
+#lifePanel .sound-volume {flex:1; min-width:0; width:auto; height:28px}
 #lifeBtn[data-tracking] {box-shadow:inset 0 0 0 2px #a3482d,0 2px 9px #17312633}
 #lifePanel {max-height:70dvh; overflow-y:auto}
 
@@ -44,6 +51,8 @@
 #sceneCard .station {margin-top:8px; font:14px system-ui,sans-serif}
 #sceneCard select {max-width:185px; font:inherit}
 #sceneCard .fit {display:block; margin-top:7px; border:0; padding:0; color:#903f25; background:none; font:500 14px/1.2 system-ui,sans-serif; text-decoration:underline; text-decoration-color:#bb8b6c; text-underline-offset:3px}
+#sceneCard .sound-invite {display:block; margin-top:9px; border:0; padding:0; color:#903f25; background:none; font:500 14px/1.2 system-ui,sans-serif; text-decoration:underline; text-decoration-color:#bb8b6c; text-underline-offset:3px}
+#sceneCard .sound-invite[hidden] {display:none}
 #sceneCard output {margin-top:8px; color:#58625a; font-size:12px}
 #sceneCard .departures {list-style:none; margin:4px 0 0; padding:0}
 #sceneCard .departures li {display:flex; align-items:center; gap:8px; min-height:28px; border-top:1px solid #e3d9c0}

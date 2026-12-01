@@ -93,6 +93,8 @@ window.installRennesScenes = function ({camera, view, go}) {
 
   let active = '', timer = 0, request = null, clock = 0, last = 0, predictions = [];
   let borrowedLight = null;
+  // Trains standing at the selected station, so that each arrival is announced once.
+  const docked = new Set();
   const buttons = new Map();
 
   function restoreLight() {
@@ -340,6 +342,12 @@ window.installRennesScenes = function ({camera, view, go}) {
         const p = (clock / secondsPerStop + k * loop / trainsPerLine) % loop;
         const outbound = p < span, position = outbound ? p : loop - p;
         const i = Math.min(span - 1, Math.floor(position)), f = position - i;
+        // Tell the sound when a train pulls in at the selected station.
+        const stop = Math.round(position), key = id + k;
+        if (Math.abs(position - stop) < .05 && stops[stop] === selected) {
+          if (!docked.has(key)) window.dispatchEvent(new CustomEvent('rennes:metro-stop', {detail: {line: id, station: selected}}));
+          docked.add(key);
+        } else docked.delete(key);
         const eased = f * f * (3 - 2 * f);
         const [x, y] = points[i], [u, v] = points[i + 1];
         g.save();
@@ -486,5 +494,6 @@ window.installRennesScenes = function ({camera, view, go}) {
   render.hit = (sx, sy) => Boolean(stationAt(sx, sy));
   render.open = open;
   render.title = () => active && active !== 'metro' ? scenes[active].title : '';
+  render.scene = () => active;
   return render;
 };
