@@ -16,6 +16,8 @@ window.installRennesSound = function ({camera, view, life, scenes, places}) {
   // Loudness of each continuous layer when fully present. They stay well under
   // the short sounds, which are what the ear picks out.
   const full = {wind: .4, city: .26, traffic: .16, water: .15, crickets: .05, plane: .1, rumble: .3, murmur: .17, roar: .26};
+  // The slider at its top gives a little more than the plain mix, for small speakers.
+  const boost = 1.4;
   const eighth = 60 / 104 / 2;
 
   let audio = null, on = false, volume = .9, lastUpdate = 0, ticker = 0;
@@ -334,8 +336,10 @@ window.installRennesSound = function ({camera, view, life, scenes, places}) {
     set('water', outdoors * near * waterside);
     set('traffic', near * cars / 6 * (1 - .3 * dark));
     set('crickets', outdoors * near * dark * (scene ? .3 : .5 + .5 * green));
-    set('plane', outdoors * (moving && heard.plane ? 1 : 0));
-    if (heard.plane && audio.planeSide) audio.planeSide.pan.setTargetAtTime(Math.max(-1, Math.min(1, heard.plane.x / width * 2 - 1)), audio.context.currentTime, .2);
+    // The plane crosses from one ear to the other and is loudest overhead.
+    const across = heard.plane ? Math.max(-1, Math.min(1, heard.plane.x / width * 2 - 1)) : 0;
+    set('plane', outdoors * (moving && heard.plane ? 1 - .7 * Math.abs(across) : 0));
+    if (heard.plane && audio.planeSide) audio.planeSide.pan.setTargetAtTime(across, audio.context.currentTime, .2);
     set('rumble', 1 - outdoors);
     set('murmur', scene === 'market' ? 1 : scene === 'march' ? .8 : 0);
     set('roar', scene === 'stadium' ? 1 : 0);
@@ -437,7 +441,7 @@ window.installRennesSound = function ({camera, view, life, scenes, places}) {
       if (on) {
         if (!audio) audio = build();
         audio.context.resume?.();
-        audio.out.gain.setTargetAtTime(volume, audio.context.currentTime, .3);
+        audio.out.gain.setTargetAtTime(volume * boost, audio.context.currentTime, .3);
         audio.hello();
         if (!ticker) ticker = setInterval(tick, 100);
       } else if (audio) {
@@ -457,7 +461,7 @@ window.installRennesSound = function ({camera, view, life, scenes, places}) {
   invite.addEventListener('click', () => setOn(true));
   slider.addEventListener('input', () => {
     volume = Number(slider.value) / 100;
-    if (audio && on) audio.out.gain.setTargetAtTime(volume, audio.context.currentTime, .05);
+    if (audio && on) audio.out.gain.setTargetAtTime(volume * boost, audio.context.currentTime, .05);
     remember();
   });
   // A phone call or a refused start leaves the context asleep: the next tap wakes it.
