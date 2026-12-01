@@ -1,0 +1,36 @@
+# Publie le dossier dist/ sur Cloudflare Pages (projet « rennes-mini-world »).
+# Deux secrets du dépôt sont nécessaires : CLOUDFLARE_API_TOKEN (jeton avec le
+# droit « Compte · Cloudflare Pages · Modifier ») et CLOUDFLARE_ACCOUNT_ID.
+name: Publier sur Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/**'
+      - '.github/workflows/publier.yml'
+  # Bouton « Run workflow » de l’onglet Actions, pour republier sans nouveau commit.
+  workflow_dispatch:
+
+# Une seule publication à la fois : la plus récente remplace celle en cours.
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    name: Publier dist/ sur rennes-mini-world.pages.dev
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v6
+      - name: Envoyer dist/ à Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=rennes-mini-world
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

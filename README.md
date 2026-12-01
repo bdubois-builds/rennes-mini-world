@@ -24,6 +24,10 @@ Pour essayer la carte en local, lancez la commande ci-dessous depuis la racine d
 python3 -m http.server 8000 --directory dist
 ```
 
+## Mise en ligne
+
+Le site est publié sur [rennes-mini-world.pages.dev](https://rennes-mini-world.pages.dev). Chaque modification de `dist/` arrivée sur `main` est envoyée à Cloudflare Pages par l’action `.github/workflows/publier.yml`. Elle a besoin de deux secrets du dépôt : `CLOUDFLARE_API_TOKEN` (jeton limité à « Compte · Cloudflare Pages · Modifier ») et `CLOUDFLARE_ACCOUNT_ID`. Le bouton « Run workflow » de l’onglet Actions republie sans nouveau commit.
+
 ## Sources et sauvegarde
 
 Le dossier `art/` conserve les sources artistiques de la visionneuse. L’édition v7 réunit le site prêt à héberger, l’historique Git d’origine, les 837 versions des peintures et l’atelier de production. Les archives contiennent un guide de restauration et leurs empreintes SHA-256.
