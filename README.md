@@ -12,7 +12,7 @@ Ouvrez « Vie de la carte » pour explorer le métro souterrain, le marché des 
 
 Un lien terminé par `#scene=metro`, `#scene=marche`, `#scene=match` ou `#scene=cortege` ouvre directement la scène. Une carte postale créée pendant une scène la conserve, avec sa lumière.
 
-« Activer le son », en haut de « Vie de la carte », fait entendre la carte : le vent vu de haut, puis la rumeur de la ville, l’eau près de la Vilaine, les voitures qui passent, l’avion, les oiseaux le jour et les grillons la nuit. Les cloches de la cathédrale et de la mairie sonnent quand on s’en approche. Chaque scène a son ambiance : le brouhaha du marché, les chants et le sifflet du match, le tambour et le mégaphone du cortège, le carillon du métro quand une rame arrive à la station choisie. Tous les sons sont synthétisés dans le navigateur, sans fichier audio.
+« Activer le son », en haut de « Vie de la carte », fait entendre la carte : le vent vu de haut, puis la rumeur de la ville, l’eau près de la Vilaine, les voitures qui passent, l’avion, les oiseaux le jour et les grillons la nuit. Les cloches de la cathédrale et de la mairie sonnent quand on s’en approche. Chaque scène a son ambiance : le brouhaha du marché, les chants du stade avec le sifflet de l’arbitre et la clameur d’un but, les slogans et la batucada du cortège, le carillon du métro quand une rame arrive à la station choisie. Aucun son n’est téléchargé avant d’activer le son.
 
 ## Héberger la carte
 
@@ -30,7 +30,7 @@ Le site est publié sur [rennes-mini-world.pages.dev](https://rennes-mini-world.
 
 ## Sources et sauvegarde
 
-Le dossier `art/` conserve les sources artistiques de la visionneuse. L’édition v7 réunit le site prêt à héberger, l’historique Git d’origine, les 837 versions des peintures et l’atelier de production. Les archives contiennent un guide de restauration et leurs empreintes SHA-256.
+Le dossier `art/` conserve les sources artistiques de la visionneuse. `art/sons/` réunit les prises d’origine des sons, leurs descriptions et le script qui prépare `dist/sons/`. L’édition v7 réunit le site prêt à héberger, l’historique Git d’origine, les 837 versions des peintures et l’atelier de production. Les archives contiennent un guide de restauration et leurs empreintes SHA-256.
 
 [Télécharger la sauvegarde complète, avec les données IGN et le complément de production](sauvegarde/)
 
@@ -39,3 +39,5 @@ Le dossier `art/` conserve les sources artistiques de la visionneuse. L’éditi
 ## Crédits
 
 Données IGN · BD ORTHO®, LiDAR HD et BD TOPO®. Limite communale du cadastre Etalab. Licence Ouverte 2.0 pour les données géographiques.
+
+Sons générés avec ElevenLabs Sound Effects.
