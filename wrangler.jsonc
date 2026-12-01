@@ -1,0 +1,9 @@
+// Déploiement Cloudflare : le site statique du dossier dist/ est publié tel quel.
+// Le nom doit rester identique à celui du Worker dans Cloudflare.
+{
+  "name": "rennes-mini-world",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
