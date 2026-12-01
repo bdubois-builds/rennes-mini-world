@@ -233,10 +233,12 @@ window.installRennesLife = function ({canvas, camera, view, fly, follow, reduced
   }
   // At dusk, the dipped beams stay on the road plane and spread ahead of the bumper.
   const carLengths = {citadine: 1.79, break: 2.26, fourgon: 2.42};
-  function headlights(model, yaw) {
-    if (renderMode !== 'blue' || camera.z < .35) return;
+  const afterDusk = new Set(['blue', 'night']);
+  function headlights(model, yaw, target, always) {
+    if (!always && (!afterDusk.has(renderMode) || camera.z < .35)) return;
+    const ctx = target || canvas.getContext('2d');
     const front = carLengths[model.name] || 2.11;
-    const length = 5.3;
+    const length = always ? 7.5 : 5.3;
     ctx.save(); ctx.scale(unit, unit * tilt); ctx.rotate(yaw);
     const light = ctx.createLinearGradient(front, 0, front + length, 0);
     light.addColorStop(0, 'rgba(255,226,166,.57)');
@@ -311,7 +313,7 @@ window.installRennesLife = function ({canvas, camera, view, fly, follow, reduced
     ctx.save(); ctx.translate(x + scale * 9.5, y + scale * 12.5);
     ctx.globalAlpha = .19; sprite(model, flight.yaw, scale, true); ctx.restore();
     ctx.save(); ctx.translate(x, y); sprite(model, flight.yaw, scale, false);
-    if (renderMode === 'blue') {
+    if (afterDusk.has(renderMode)) {
       const twin = model.name === 'bimoteur';
       const halfSpan = twin ? 9 : 5.2;
       for (const side of [-1, 1]) {
@@ -528,6 +530,43 @@ window.installRennesLife = function ({canvas, camera, view, fly, follow, reduced
   const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   preference?.addEventListener?.('change', event => {if (event.matches) setRunning(false);});
   setRunning(running);
+  // Beams and tail lights of the cars on screen, for the night lights canvas.
+  render.paintLights = target => {
+    if (camera.z < .2) return;
+    for (const {subject, model, yaw, x, y} of painted) {
+      if (subject.kind === 'boat') {
+        // A cabin lamp and its reflection on the water.
+        const radius = 26 * camera.z, lamp = target.createRadialGradient(x, y, 0, x, y, radius);
+        lamp.addColorStop(0, 'rgba(255,214,150,.75)');
+        lamp.addColorStop(.25, 'rgba(255,190,110,.28)');
+        lamp.addColorStop(1, 'rgba(255,170,90,0)');
+        target.fillStyle = lamp;
+        target.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+        continue;
+      }
+      if (subject.kind !== 'car') continue;
+      target.save(); target.translate(x, y); target.scale(camera.z, camera.z);
+      headlights(model, yaw, target, true);
+      const rear = {citadine: -1.79, break: -2.25, fourgon: -2.42}[model.name] ?? -2.11;
+      const c = Math.cos(yaw), s = Math.sin(yaw);
+      target.fillStyle = 'rgba(255,64,36,.9)';
+      for (const side of [-.64, .64]) {
+        target.beginPath();
+        target.ellipse(unit * (rear * c - side * s), unit * tilt * (rear * s + side * c - .73), 1.2, .9, 0, 0, tau);
+        target.fill();
+      }
+      target.restore();
+    }
+  };
+  // What can be heard: how many cars are on screen, and the plane with its place across the screen.
+  render.heard = () => {
+    const heard = {cars: 0, plane: null};
+    for (const {subject, x} of painted) {
+      if (subject.kind === 'car') heard.cars++;
+      else if (subject.kind === 'plane') heard.plane = {x};
+    }
+    return heard;
+  };
   render.pick = pick;
   render.hit = (x, y, pointerType) => Boolean(paintedAt(x, y, pointerType));
   render.release = release;

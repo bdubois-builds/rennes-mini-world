@@ -202,6 +202,18 @@ async function snapshot() {
   vehicles.width = live.width;
   vehicles.height = live.height;
   if (live.width && live.height) vehicles.getContext('2d').drawImage(live, 0, 0);
+  // The metro plan keeps its own colours, on screen and on the postcard.
+  const plan = document.body.classList.contains('rx-metro');
+  const night = plan ? null : drawNight.snapshot();
+  // An open scene belongs to the postcard too, under the same light.
+  const sceneLayer = drawScenes.canvas;
+  let scene = null;
+  if (!sceneLayer.hidden && sceneLayer.width && sceneLayer.height) {
+    scene = document.createElement('canvas');
+    scene.width = sceneLayer.width;
+    scene.height = sceneLayer.height;
+    scene.getContext('2d').drawImage(sceneLayer, 0, 0);
+  }
 
   let title = 'Rennes';
   if (sel && Math.abs(sel.x-view.x)*view.z < width*.48 && Math.abs(sel.y-view.y)*view.z < height*.48) title = sel.name;
@@ -223,12 +235,28 @@ async function snapshot() {
     paintTerrain(g, view, ratio);
   }
   if (vehicles.width && vehicles.height) g.drawImage(vehicles, 0, 0, canvas.width, canvas.height);
-  window.RennesLight.paint(g, canvas.width, canvas.height, mode);
+  if (scene) g.drawImage(scene, 0, 0, canvas.width, canvas.height);
+  if (scene && drawScenes.title()) title = drawScenes.title();
+  if (!plan) window.RennesLight.paint(g, canvas.width, canvas.height, mode);
+  if (night) {
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    g.globalAlpha = night.strength;
+    g.drawImage(night.canvas, 0, 0, canvas.width, canvas.height);
+    g.restore();
+  }
   return {canvas, title};
 }
 window.RennesView = {snapshot};
 const drawLife=window.installRennesLife({canvas:$('lifeCanvas'),camera:cam,view:()=>({width:W,height:H,dpr}),fly:(x,y,z,t)=>{explorer?.stop();selectPoi(null);flyTo(x,y,z,t)}, follow:(x,y)=>{if(!anim){cam.x=x;cam.y=y;clampCam();dirty=true;}}, reducedMotion:reduce});
-const drawScenes=installScenes({camera:cam,view:()=>({width:W,height:H,dpr}),go:(x,y,z)=>{endFollow();explorer?.stop();closePanels();selectPoi(null);flyTo(x,y,z,600)}});
+const drawScenes = window.installRennesScenes({camera: cam, view: () => ({width: W, height: H, dpr}), go: (x, y, z) => { endFollow(); explorer?.stop(); closePanels(); selectPoi(null); flyTo(x, y, z, 600); }});
+const drawNight = window.installRennesNight({
+  camera: cam, view: () => ({width: W, height: H, dpr}),
+  levels: () => meta && {size: TS, maxZ, levels: meta.levels},
+  tileImage: (z, x, y) => { const e = have[z]?.has(x + '_' + y) ? tile(z, x, y, true) : null; return e && e.ok ? e.img : null; },
+  life: drawLife, scenes: drawScenes
+});
+const drawSound = window.installRennesSound({camera: cam, view: () => ({width: W, height: H}), life: drawLife, scenes: drawScenes, places: () => meta ? meta.pois : []});
 function loop(t) {
   if (anim) {
     const k = Math.min(1, (t - anim.t0) / anim.d), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
@@ -245,6 +273,8 @@ function loop(t) {
   if (dirty) { dirty = false; draw(); }
   if (meta) drawLife(t);
   if (meta) drawScenes(t);
+  if (meta) drawNight(t);
+  if (meta) drawSound(t);
   requestAnimationFrame(loop);
 }
 function flyTo(x, y, z, d) {
@@ -277,7 +307,7 @@ cv.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse' && !ptrs.size) {
       const p = nearestPin(e.clientX, e.clientY, 15);
       if (p !== hoveredPlace) { hoveredPlace = p; dirty = true; }
-      cv.classList.toggle('interactive', !!p || !!drawLife.hit?.(e.clientX, e.clientY));
+      cv.classList.toggle('interactive', !!p || !!drawLife.hit?.(e.clientX, e.clientY) || drawScenes.hit(e.clientX, e.clientY));
     }
     return;
   }
@@ -311,6 +341,7 @@ function up(e) {
       if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<28) { vel = null; const f = 2; const mx = cam.x + (e.clientX - W / 2) / cam.z, my = cam.y + (e.clientY - H / 2) / cam.z; flyTo(cam.x + (mx - cam.x) * (1 - 1 / f), cam.y + (my - cam.y) * (1 - 1 / f), cam.z * f, 420); lastTap = null; }
       else {
         lastTap = {t:now,x:e.clientX,y:e.clientY}; vel = null;
+        if (drawScenes.pick(e.clientX, e.clientY, e.pointerType)) { lastTap = null; hideHint(); return; }
         const directPin = nearestPin(e.clientX,e.clientY,14);
         if (!directPin && drawLife.pick?.(e.clientX,e.clientY,e.pointerType)) {
           lastTap = null; hideHint(); return;
@@ -395,8 +426,14 @@ Promise.resolve(window.rennesAtlas).then(m => {
     }
   });
   // Inline scripts finish initializing the light controls before restoring a shared view.
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', locator.restore, {once:true});
-  else locator.restore();
+  // A link ending in #scene=metro, marche, match or cortege opens on that scene.
+  const restore = () => {
+    locator.restore();
+    const scene = /^#scene=([a-z]+)$/.exec(location.hash);
+    if (scene && drawScenes.open(scene[1])) hideHint();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore, {once:true});
+  else restore();
   $('load').hidden = true;
   dirty = true;
 }).catch(() => { $('load').textContent = 'Impossible de charger la carte.'; });

@@ -9,8 +9,13 @@
   height:100%;
   pointer-events:none;
 }
-.atlas-light-layer canvas:first-child {mix-blend-mode:multiply}
-.atlas-light-layer canvas:last-child {mix-blend-mode:screen}
+.atlas-light-layer > canvas {transition:opacity .9s ease}
+.atlas-light-layer .shade {mix-blend-mode:multiply}
+.atlas-light-layer .glow {mix-blend-mode:screen}
+/* Lit windows, street lamps and headlights are added over the darkened map. */
+#nightLayer {position:fixed; inset:0; width:100%; height:100%; pointer-events:none; mix-blend-mode:screen}
+/* The metro plan is its own dark view and keeps its colours under any light. */
+body.rx-metro #nightLayer,body.rx-metro .atlas-light-layer {visibility:hidden}
 
 #lifePanel .atlas-light-choice {
   border:0;
@@ -26,7 +31,7 @@
 }
 .atlas-light-options {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:6px;
 }
 .atlas-light-option {
@@ -39,7 +44,19 @@
   border:1px solid #c9c3ab;
   border-radius:8px;
   background:#f7f2e4;
-  font:550 13px/1.2 system-ui,sans-serif;
+  font:550 12px/1.2 system-ui,sans-serif;
+}
+#lifePanel .atlas-light-lapse {
+  display:block;
+  margin-top:8px;
+  border:0;
+  padding:0;
+  color:#903f25;
+  background:none;
+  font:500 14px/1.2 system-ui,sans-serif;
+  text-decoration:underline;
+  text-decoration-color:#bb8b6c;
+  text-underline-offset:3px;
 }
 .atlas-light-option canvas {
   display:block;

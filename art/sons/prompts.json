@@ -1,0 +1,92 @@
+{
+ "vent": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "Gentle steady wind high above a city, soft airy breeze, calm and open, no voices, no music"
+ },
+ "ville": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "Even, continuous city room tone outdoors in a small European town at midday: a gentle wash of distant traffic and faint far-away voices blending together, nothing in the foreground, no single event stands out. No music."
+ },
+ "eau": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "Calm river water lapping gently against a stone quay, soft small ripples and little splashes, close and peaceful. No voices, no music."
+ },
+ "oiseaux": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "Songbirds singing in a quiet city park on a spring morning: blackbird, robin, sparrows and tits, lively and natural, with a light breeze in the leaves. No traffic, no voices, no music."
+ },
+ "nuit": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "Quiet summer night in a small town: crickets chirping steadily, very faint distant hum, peaceful. No voices, no music."
+ },
+ "marche": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "Soft indistinct murmur of a large crowd strolling through an outdoor market, many people talking at once in a low hum, completely unintelligible, no distinct words, no shouting, with footsteps on paving stones and rustling paper bags. No music."
+ },
+ "stade": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "Inside a packed football stadium during a match: tens of thousands of supporters singing and chanting together, rhythmic clapping, drums in the stands, constant roar. No commentator, no music."
+ },
+ "cortege": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "Protest march in a French city street: a large crowd chanting a slogan together in call and response, a leader shouting through a megaphone, snare drums and a bass drum beating a marching rhythm, whistles."
+ },
+ "tambours": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "A batucada drum band marching in the street during a demonstration, driving samba rhythm on surdo bass drums, snares and a whistle, heard from the pavement. No singing, no music other than drums."
+ },
+ "metro": {
+  "seconds": 22,
+  "loop": true,
+  "prompt": "Inside an underground metro station: low steady rumble and ventilation hum, echoing tunnel air, a train moving far away in the tunnel. No announcements, no voices, no music."
+ },
+ "avion": {
+  "seconds": 12,
+  "loop": true,
+  "prompt": "Steady engine drone of a small single-engine propeller aeroplane flying overhead, heard from the ground, constant pitch. No voices, no music."
+ },
+ "cloche-cathedrale": {
+  "seconds": 14,
+  "loop": false,
+  "prompt": "A large bronze cathedral bell tolling slowly three times, deep and solemn, each strike ringing out with a long resonant decay, heard from the square below."
+ },
+ "cloche-mairie": {
+  "seconds": 10,
+  "loop": false,
+  "prompt": "A town hall clock bell striking three times, medium-pitched bright bell, evenly spaced strikes with natural decay, in an open city square."
+ },
+ "voiture-1": {
+  "seconds": 6,
+  "loop": false,
+  "prompt": "A car driving past in the distance on a town street, heard from across a square, soft and muffled, slowly approaching then fading away."
+ },
+ "voiture-2": {
+  "seconds": 6,
+  "loop": false,
+  "prompt": "A small city car rolling by slowly on a narrow street some distance away, quiet engine hum, gentle, fading in and out."
+ },
+ "sifflet": {
+  "seconds": 2,
+  "loop": false,
+  "prompt": "A football referee's whistle: one long sharp blast, outdoors in a stadium."
+ },
+ "but": {
+  "seconds": 9,
+  "loop": false,
+  "prompt": "A football stadium crowd erupting in a huge joyful roar after a goal, cheering and applause, then slowly settling."
+ },
+ "carillon": {
+  "seconds": 3,
+  "loop": false,
+  "prompt": "Three soft bell-like electronic notes descending in pitch, one after another, a pleasant train door chime."
+ }
+}
