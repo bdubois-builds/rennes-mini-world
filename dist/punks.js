@@ -18,7 +18,57 @@ window.installRennesPunks = function ({ctx, camera}) {
     'Une p’tite pièce, alors ?', 'C’est pour le chien !', 'T’as du feu, au moins ?'
   ];
   const idle = [['T’aurais pas une clope ?'], ['Ouaf !', true], ['Une p’tite pièce ?'], ['Elle est où, la rue de la Soif ?']];
-  const poked = [['Aïe ! Doucement !'], ['Touche pas au chien !'], ['Ouaf ! Ouaf !', true], ['Alors, cette clope ?']];
+  const poked = [
+    ['Aïe ! Doucement !'], ['Touche pas au chien !'], ['Ouaf ! Ouaf !', true], ['Alors, cette clope ?'],
+    ['Allez, juste une !'], ['Même une roulée…'], ['Ouaf !', true], ['C’est pour le chien !'],
+    ['T’as du feu, au moins ?'], ['Elle est où, la rue de la Soif ?']
+  ];
+  // Recorded lines, played only when a punk is touched: the map never talks unprompted.
+  const voices = {
+    'Hé ! T’aurais pas une clope ?': 'clope-he', 'Allez, juste une !': 'juste-une', 'Même une roulée…': 'roulee',
+    'Une p’tite pièce, alors ?': 'piece-alors', 'C’est pour le chien !': 'pour-le-chien',
+    'T’as du feu, au moins ?': 'du-feu', 'Bonne journée quand même !': 'bonne-journee',
+    'T’aurais pas une clope ?': 'clope', 'Une p’tite pièce ?': 'piece',
+    'Elle est où, la rue de la Soif ?': 'soif', 'Aïe ! Doucement !': 'aie',
+    'Touche pas au chien !': 'chien', 'Alors, cette clope ?': 'alors-clope'
+  };
+  const clips = new Map();
+  let speaking = null, sound = null;
+  function speak(p, line) {
+    const slug = voices[line];
+    if (!slug) return;
+    let clip = clips.get(slug);
+    if (!clip) { clip = new Audio('sons/' + slug + '.mp3'); clips.set(slug, clip); }
+    if (speaking && speaking !== clip) speaking.pause();
+    speaking = clip;
+    clip.currentTime = 0;
+    clip.volume = .9;
+    // Each punk keeps the same voice, pitched a little differently.
+    clip.preservesPitch = false;
+    clip.playbackRate = .92 + p.i * .045;
+    clip.play()?.catch(() => {});
+  }
+  function bark(p, count) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    sound ||= new Ctx();
+    if (sound.state === 'suspended') sound.resume();
+    const pitch = 1.25 - p.i * .09;
+    for (let n = 0; n < count; n++) {
+      const t = sound.currentTime + .03 + n * .27;
+      const tone = sound.createOscillator(), shape = sound.createBiquadFilter(), level = sound.createGain();
+      tone.type = 'sawtooth';
+      tone.frequency.setValueAtTime(330 * pitch, t);
+      tone.frequency.exponentialRampToValueAtTime(620 * pitch, t + .035);
+      tone.frequency.exponentialRampToValueAtTime(210 * pitch, t + .16);
+      shape.type = 'bandpass'; shape.frequency.value = 900 * pitch; shape.Q.value = 1.1;
+      level.gain.setValueAtTime(.0001, t);
+      level.gain.exponentialRampToValueAtTime(.5, t + .02);
+      level.gain.exponentialRampToValueAtTime(.0001, t + .19);
+      tone.connect(shape).connect(level).connect(sound.destination);
+      tone.start(t); tone.stop(t + .21);
+    }
+  }
   const punks = spots.map((spot, i) => ({
     ...spot, i, mx: 0, my: 0, dx: -1.1, dy: .3, face: 1, dogFace: 1, step: 0, moving: false,
     mode: 'idle', line: '', dogTalks: false, until: -1, next: 2.5 + i * 2.3, turn: i, pokes: 0,
@@ -28,6 +78,7 @@ window.installRennesPunks = function ({ctx, camera}) {
 
   function say(p, seconds, [line, dogTalks = false], duration = 3.2) {
     p.line = line; p.dogTalks = dogTalks; p.until = seconds + duration;
+    window.dispatchEvent(new CustomEvent('rennes:punk-dit', {detail: {line, chien: dogTalks, punk: p.i}}));
   }
   function update(p, seconds) {
     const dt = p.clock === null ? 0 : Math.max(0, Math.min(.25, seconds - p.clock));
@@ -179,7 +230,9 @@ window.installRennesPunks = function ({ctx, camera}) {
   function poke(x, y, pointerType, seconds) {
     const p = at(x, y, pointerType);
     if (!p) return false;
-    say(p, seconds, poked[p.pokes++ % poked.length]);
+    const reply = poked[p.pokes++ % poked.length];
+    say(p, seconds, reply);
+    if (reply[1]) bark(p, reply[0].split('Ouaf').length - 1); else speak(p, reply[0]);
     return true;
   }
   // The closest punk first, then the others in turn.
