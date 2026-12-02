@@ -40,7 +40,7 @@
       <progress id="coverage" value="0" max="893" aria-label="Tuiles visibles sur la carte"></progress>
     </div>
     <p>Chaque pixel de la peinture représente 20&nbsp;cm au sol dans l’axe horizontal. Les environs grisés montrent les secteurs encore à peindre.</p>
-    <p>Les voitures et les bateaux suivent des tracés de l’IGN. Leurs déplacements et les passages d’avions sont simulés.</p>
+    <p>Les voitures et les bateaux suivent des tracés de l’IGN. Leurs déplacements et les passages d’avions sont simulés. Les punks à chien du centre, eux, sont inventés.</p>
     <div class="source-note"><strong>Sources</strong><p>IGN · BD ORTHO®, LiDAR HD et BD TOPO®. Limite communale du cadastre Etalab. Licence Ouverte 2.0.</p></div>
   </section>
   <section class="panel" id="explorePanel" aria-label="Explorer Rennes" hidden></section>
@@ -64,15 +64,18 @@
     <label><input type="checkbox" value="boat" checked>Bateaux</label>
     <label><input type="checkbox" value="car" checked>Voitures</label>
     <label><input type="checkbox" value="plane" checked>Avions</label>
+    <label><input type="checkbox" value="punk" checked>Punks à chien</label>
     <button class="find" data-find="boat">Suivre un bateau</button>
     <button class="find" data-find="car">Suivre une voiture</button>
     <button class="find" data-find="plane">Faire passer un avion</button>
+    <button class="find" data-find="punk">Trouver un punk à chien</button>
     <button class="find" data-play>Mettre en pause</button>
   </section>
 
   <script src="map-data.js"></script>
   <script src="trajets.js"></script>
   <script src="vehicules/modeles.js"></script>
+  <script src="punks.js"></script>
   <script src="animation.js"></script>
   <script src="explorer.js"></script>
   <script src="locator.js"></script>

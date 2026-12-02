@@ -53,6 +53,7 @@ window.installRennesLife = function ({canvas, camera, view, fly, follow, reduced
   const tilt = Math.SQRT1_2;
   const tau = 2 * Math.PI;
   const kinds = {boat: [], car: [], plane: []};
+  const punks = window.installRennesPunks?.({ctx, camera});
   let running = !reducedMotion;
   let seconds = 0, last = null, lastPaint = -Infinity;
   let tracking = null, lastChosen = null;
@@ -448,6 +449,7 @@ window.installRennesLife = function ({canvas, camera, view, fly, follow, reduced
       const model = drawSurface(t, p); ctx.restore();
       if (model && opacity >= .35) painted.push({subject: t, model, yaw: p.yaw, x, y, side: model.span * unit * camera.z});
     }
+    if (punks && checks.punk?.checked) punks.draw(v, seconds);
     if (checks.plane.checked) drawPlane(v);
     markTracked();
   }
@@ -472,6 +474,7 @@ window.installRennesLife = function ({canvas, camera, view, fly, follow, reduced
     invalidate();
   }
   function pick(x, y, pointerType) {
+    if (punks && checks.punk?.checked && punks.poke(x, y, pointerType, seconds)) {invalidate(); return true;}
     const item = paintedAt(x, y, pointerType);
     if (!item) return false;
     const subject = item.subject;
@@ -486,6 +489,7 @@ window.installRennesLife = function ({canvas, camera, view, fly, follow, reduced
     checks[kind].checked = true;
     release(); setRunning(true); close(); menu.focus({preventScroll: true});
     if (kind === 'plane') {startFlight(view(), true); return;}
+    if (kind === 'punk') {const p = punks.next(); fly(p.x, p.y, 2.2, 900); return;}
     const candidates = tracks.filter(t => t.kind === kind);
     // Prefer active vehicles with enough track ahead. Do not restart them on selection.
     const active = [];
@@ -529,7 +533,7 @@ window.installRennesLife = function ({canvas, camera, view, fly, follow, reduced
   preference?.addEventListener?.('change', event => {if (event.matches) setRunning(false);});
   setRunning(running);
   render.pick = pick;
-  render.hit = (x, y, pointerType) => Boolean(paintedAt(x, y, pointerType));
+  render.hit = (x, y, pointerType) => Boolean(paintedAt(x, y, pointerType) || (checks.punk?.checked && punks?.at(x, y, pointerType)));
   render.release = release;
   render.advance = advance;
   return render;

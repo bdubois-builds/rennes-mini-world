@@ -3,7 +3,7 @@
 
   const themes = {
     all: 'Tout', heritage: 'Patrimoine', water: 'Eau', gardens: 'Parcs',
-    sport: 'Sport', schools: 'Écoles', districts: 'Quartiers', hamlets: 'Lieux-dits'
+    sport: 'Sport', bars: 'Bistrots', schools: 'Écoles', districts: 'Quartiers', hamlets: 'Lieux-dits'
   };
   const walks = [
     {title: 'Le cœur de Rennes', image: 'balade-centre.webp', stops: [
@@ -20,6 +20,7 @@
     water: 'M2 8q2 3 5 0t5 0 5 0 5 0M2 13q2 3 5 0t5 0 5 0 5 0M2 18q2 3 5 0t5 0 5 0 5 0',
     gardens: 'M12 20v-8m0 4 4-5M5 15q-2-6 4-9 4-2 11-3 1 9-3 13-5 5-12-1Z',
     sport: 'M3 6h18v12H3Zm9 0v12M3 9h3v6H3m18-6h-3v6h3',
+    bars: 'M6 5h10v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3ZM16 8h2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H16M6 9h10',
     schools: 'm2 9 10-5 10 5-10 5L2 9Zm4 2v5q6 4 12 0v-5M22 9v7',
     districts: 'M3 20V8h7v12m0-16h8v16m0-9h3v9M2 20h20M6 12h1m-1 4h1m6-8h2m-2 4h2m-2 4h2',
     hamlets: 'm3 11 7-6 7 6m-12-1v9h10v-9m0-5 6 5v7m-12 2v-5h3v5',
@@ -38,6 +39,7 @@
     if (/^parc\b/.test(name) || type === 'parc') return 'gardens';
     if (/cours d eau|riviere|plan d eau/.test(type)) return 'water';
     if (/stade|sport/.test(type)) return 'sport';
+    if (/\b(bar|cafe|bistrot|pub)\b/.test(type)) return 'bars';
     if (/ecole|college|lycee/.test(type)) return 'schools';
     if (type === 'quartier') return 'districts';
     if (type.includes('lieu dit')) return 'hamlets';
@@ -74,7 +76,9 @@
     const alternateTerms = {
       'Mairie de Rennes': 'hôtel de ville',
       'Roazhon Park': 'stade rennais football',
-      'Ancien Parlement de Bretagne': 'parlement'
+      'Ancien Parlement de Bretagne': 'parlement',
+      'Chez Marco': 'bistrot café brasserie supporters stade rennais route de lorient',
+      'Roazhon Pub': 'bistrot café guinguette supporters stade rennais route de lorient'
     };
     const places = [...official, ...(meta.labels || [])].filter(p => {
       if (!p.name || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;

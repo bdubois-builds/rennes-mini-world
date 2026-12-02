@@ -13,7 +13,9 @@
     ['Manoir de la Haute-Chalais', ['haute-chalais', 'Manoir', 'Une rue bordée de maisons croise une large avenue. À côté, les bâtiments se cachent sous les feuillages.']],
     ['Parc des Gayeulles', ['gayeulles', 'Parc', 'Observez le passage du sous-bois aux pelouses ouvertes. Un terrain de sport apparaît en lisière.']],
     ['Parc du Thabor', ['thabor', 'Jardin', 'Les pelouses s’ouvrent entre les massifs. De petites allées claires guident le regard à travers les arbres.']],
-    ['Roazhon Park', ['roazhon', 'Stade', 'Le rectangle vert s’ouvre au creux des tribunes rouges. Sur un côté, les arbres séparent le stade de la Vilaine.']]
+    ['Roazhon Park', ['roazhon', 'Stade', 'Le rectangle vert s’ouvre au creux des tribunes rouges. Sur un côté, les arbres séparent le stade de la Vilaine.']],
+    ['Chez Marco', ['chez-marco', 'Bar-restaurant', 'La maison de pierre et de brique tient l’angle, store rouge déplié face à la tribune. Les soirs de match, tout commence ici.']],
+    ['Roazhon Pub', ['roazhon-pub', 'Bar-restaurant', 'Bar, restaurant et guinguette : la longue façade claire regarde le parvis du stade, de l’autre côté de la rue de Lorient.']]
   ]);
 
   const panel = document.createElement('aside');

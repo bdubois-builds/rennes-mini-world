@@ -19,6 +19,10 @@
       ink:'#87432b',
       path:'M-5.4-3.4H5.4v6.8H-5.4ZM0-3.3v6.6M-5.1-1h1.4v2h-1.4M5.1-1H3.7v2h1.4'
     },
+    bar: {
+      ink:'#8a4a22',
+      path:'M-4.2-3.6H2V2.4a1.6 1.6 0 0 1-1.6 1.6H-2.6A1.6 1.6 0 0 1-4.2 2.4ZM2-1.9H3.4A1.3 1.3 0 0 1 4.7-.6V.5A1.3 1.3 0 0 1 3.4 1.8H2M-4.2-1.3H2'
+    },
     school: {
       ink:'#5a4762',
       path:'m-5.4-1.6 5.4-2.7 5.4 2.7L0 1.1ZM-3.2.9v2Q0 5 3.2 2.9v-2'
@@ -38,6 +42,7 @@
     if (/parc|jardin/i.test(description)) return types.park;
     if (/eau|rivière|canal/i.test(description)) return types.water;
     if (/sport|stade/i.test(description)) return types.stadium;
+    if (/\b(bar|café|bistrot|pub)\b/i.test(description)) return types.bar;
     if (/école|lycée|collège/i.test(description)) return types.school;
     return types.landmark;
   }

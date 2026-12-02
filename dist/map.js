@@ -18,6 +18,7 @@ function endFollow() {
 function goToPlace(p) {
   selectPoi(p);
   if (p.name === 'Roazhon Park') flyTo(15285, 27140, stadiumZoom());
+  else if (/^Bar/.test(p.desc)) flyTo(p.x, p.y - 40, 1.5);
   else flyTo(p.x, p.y, Math.max(.45, Math.min(.9, Math.max(W, H) / 2200)));
   hideHint();
 }
