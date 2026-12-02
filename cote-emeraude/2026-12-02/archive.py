@@ -45,6 +45,14 @@ def retry_after(value):
 
 
 def fetch(name, expected_hash, limit, exact_size=None):
+    # La route HTML publique peut varier selon le client. Le fichier adjacent
+    # conserve l'entrée HTML avant déploiement, avec le même contrôle que le reste.
+    if name == "index.html":
+        source = Path(__file__).resolve().with_name("index.html")
+        data = source.read_bytes()
+        if len(data) != exact_size or sha256(data).hexdigest() != expected_hash:
+            raise ValueError("index.html: original différent du manifeste")
+        return data
     request = Request(BASE + name, headers={"Accept-Encoding": "identity",
                                            "User-Agent": "Cote-Emeraude-Backup/1.0"})
     for attempt in range(TRIES):

@@ -4,7 +4,7 @@ on:
     branches: [sauvegarde/cote-emeraude-2026-12-02]
     paths:
       - .github/workflows/archiver-cote-emeraude-2026-12-02.yml
-      - cote-emeraude/2026-12-02/archive.py
+      - cote-emeraude/2026-12-02/**
 
 permissions: {}
 concurrency:
@@ -24,6 +24,8 @@ jobs:
         run: |
           gh api --method GET "repos/${GITHUB_REPOSITORY}/contents/cote-emeraude/2026-12-02/archive.py" \
             -f "ref=${GITHUB_SHA}" -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/archive.py"
+          gh api --method GET "repos/${GITHUB_REPOSITORY}/contents/cote-emeraude/2026-12-02/index.html" \
+            -f "ref=${GITHUB_SHA}" -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/index.html"
 
       - name: Créer et vérifier le ZIP
         run: python3 "$RUNNER_TEMP/archive.py" --manifest-sha256 027040fa9ca5b934fd8e91801f1e2d3718d377fb99892933d5f668f04a16ad0b
