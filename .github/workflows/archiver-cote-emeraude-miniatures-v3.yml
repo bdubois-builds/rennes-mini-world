@@ -1,0 +1,53 @@
+name: Sauvegarder la carte peinte de la Côte d’Émeraude
+on:
+  push:
+    branches: [sauvegarde/cote-emeraude-miniatures-v3]
+    paths:
+      - .github/workflows/archiver-cote-emeraude-miniatures-v3.yml
+      - cote-emeraude/miniatures-v3/**
+
+permissions: {}
+concurrency:
+  group: sauvegarde-cote-emeraude-miniatures-v3
+  cancel-in-progress: false
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - name: Récupérer les sources de cette édition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for name in archive.py originaux.b64; do
+            gh api --method GET "repos/${GITHUB_REPOSITORY}/contents/cote-emeraude/miniatures-v3/${name}" \
+              -f "ref=${GITHUB_SHA}" -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/$name"
+          done
+
+      - name: Reconstituer et comparer le paquet à l’exemplaire original
+        run: |
+          python3 "$RUNNER_TEMP/archive.py" \
+            --manifest-sha256 6a4dc8a08325114307eb0cc9af60bb9eaac3032f7731b0426c0fb9cf5d7d034f --manifest-bytes 146001 \
+            --zip-sha256 be6b0d0cdc0d615985ebc961432fd666da76c6ad33876e17d79ca0eebdac85ee --paintings-sha256 529d1d509738c3026f211fad668d12ad71d28918fdf7201c99eb281fdd82293a --sources "$RUNNER_TEMP/originaux.b64" \
+            --output "$RUNNER_TEMP/atlas-pret"
+
+      - name: Publier cette nouvelle édition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: cote-emeraude-miniatures-v3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/atlas-pret"
+          sha256sum -c SHA256SUMS.txt
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Cette édition a déjà été publiée.' >&2
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --latest=false --title "Côte d’Émeraude · Miniatures en relief" \
+            --notes "Atlas statique autonome de la Côte d’Émeraude, avec sa carte miniature en plongée, son bâti illustré et ses 40 planches. Le ZIP contient 1147 fichiers ainsi que leur inventaire SHA-256. Le second ZIP réunit le JPEG pleine taille, les quarante planches PNG natives et leurs emprises. Pour héberger l’atlas sur un site personnel, décompressez-le puis publiez le dossier qui contient index.html." \
+            Cote-Emeraude-miniatures.zip Cote-Emeraude-40-planches.zip SHA256SUMS.txt
